@@ -6,6 +6,22 @@
 
 暂无。
 
+## [4.8.0] - 2026-12-17
+
+发布说明：[docs/releases/v4.8.0.md](docs/releases/v4.8.0.md)
+
+### Added
+
+- 新增 `LARGE_DATASET_WARN`（默认 `2000`，`0` 关闭）：统计接口返回 `large_dataset` / `dataset_warning`，后台展示数据量提示；`config-sample.php`、`install.php` 同步。
+- 新增 `app/Helper/JsName.php` 与 `app/Service/JsFileService.php`，统一 JS 条目名称校验与当前文件读写/删除/清空逻辑。
+- 新增 `tests/js-files.php`、`tests/dataset-warning.php` 并纳入 `tests/run.ps1`。
+
+### Changed
+
+- `JsFileController` 全部命令改为经 `JsFileService` / `TemplateVersionService` 处理，不再调用 `dio.php` 全局 JS 函数；`TemplateVersionService` 复用 `JsName::isValid()`。
+- `dio.php` 精简为封禁 IP 列表读写与兼容常量 `FILE_REGEX`（指向 `JsName::REGEX`）；保留相对/绝对路径 `js_uri` 语义。
+- `docs/maintenance-boundaries.md` 补充单人 CTF 容量提示与 `LARGE_DATASET_WARN` 说明；更新路线图、恢复文档与发布说明。
+
 ## [4.7.0] - 2026-12-17
 
 发布说明：[docs/releases/v4.7.0.md](docs/releases/v4.7.0.md)

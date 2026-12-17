@@ -72,7 +72,7 @@ DATA_PATH/template-versions/
 
 - `api.php` 的 GET/POST 参数类型校验新增 `version`，数组值返回 HTTP 400。
 - 前端：`admin.php` 在两个编辑面板增加历史版本下拉框与「查看」「恢复」按钮；`src/js/loadjstemplate.js`、`src/js/loadmyjs.js` 使用 `.text()` 安全填充版本选项并复用全局 `$.ajaxSetup` 的 CSRF 头；修改后已用 `node scripts/build-panel.js` 重建 `static/js/loadjstemplate.min.js`、`static/js/loadmyjs.min.js`。
-- `dio.php` 的 JS 路径解析统一兼容相对项目根与绝对路径配置（修复绝对 `JS_TEMPLATE_PATH`/`MY_JS_PATH` 时读写失败的问题）。
+- JS 路径解析统一由 `App\Service\JsFileService` 承担，兼容相对项目根与绝对路径配置；v4.8.0 起 `dio.php` 不再承载 JS 文件操作。
 
 ## 6. 测试
 

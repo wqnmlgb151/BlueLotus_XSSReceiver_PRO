@@ -12,6 +12,7 @@
 | [依赖清单与升级评估](dependencies.md) | 前端库/PHPMailer 的本地版本、许可证与升级注意事项 |
 | [Payload 模板版本管理](payload-template-versioning.md) | JS 模板/我的 JS 版本管理实现说明（默认关闭） |
 | [性能原始数据](performance-baseline.json) | 本地合成数据单次测量，不是生产性能承诺 |
+| [v4.8.0 发布说明](releases/v4.8.0.md) | JS 文件服务收敛、名称校验与数据量提示 |
 | [v4.7.0 发布说明](releases/v4.7.0.md) | 安全默认值、自检、去 Flash 与定位治理 |
 | [v4.6.0 发布说明](releases/v4.6.0.md) | JS 模板版本管理、历史恢复与描述迁移衔接 |
 | [v4.5.0 发布说明](releases/v4.5.0.md) | 现代密码散列、登录 v2 与 HTTPS 要求 |

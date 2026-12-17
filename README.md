@@ -1,4 +1,4 @@
-# BlueLotus XSSReceiver Pro v4.7.0
+# BlueLotus XSSReceiver Pro v4.8.0
 
 > 本项目基于原 [BlueLotus_XSSReceiver](https://github.com/firesunCN/BlueLotus_XSSReceiver) (作者: firesun / 蓝莲花战队) 进行二次开发升级。
 > 原项目是一个优秀的CTF比赛练手项目，设计理念出色，时至今日仍能正常使用。
@@ -120,6 +120,7 @@ define('ENCRYPT_V2_ENABLE', true);
 * 挑战应答式的登录校验，session绑定ip与useragent
 * 密码输错五次封IP，误封请删除`DATA_PATH`/forbiddenIPList.dat文件
 * 可以通过平台直接维护用于xss的js文件（详细说明见下）
+* 记录数达到 `LARGE_DATASET_WARN`（默认 2000）时后台会提示数据量较大（设为 0 关闭）；单人 CTF 推荐定期导出归档
 
 ## js公用模板模块
 
@@ -287,6 +288,7 @@ php change_encrypt_pass.php --restore --backup-dir=备份目录
 
 版本号规则: `x.y.z` — x 重大架构变更 / y 功能新增 / z Bug修复。当前版本号以根目录 [VERSION](VERSION) 为准，完整变更记录见 [CHANGELOG.md](CHANGELOG.md)，发布与标签规范见 [发布流程](docs/release-process.md)。
 
+- **v4.8.0 (2026-12-17)**：JS 模板/我的 JS 读写收敛到 `JsFileService`、统一名称校验、`LARGE_DATASET_WARN` 数据量提示，详见 [v4.8.0 发布说明](docs/releases/v4.8.0.md)。
 - **v4.7.0 (2026-12-17)**：安全默认值（唯一 ID/认证加密 v2/模板版本管理默认开启）、`self-check.php` 与后台自检提醒、去 Flash 复制、维护策略与安全加固文档，详见 [v4.7.0 发布说明](docs/releases/v4.7.0.md)。
 - **v4.6.0 (2026-12-17)**：JS 模板/我的 JS 版本管理（默认关闭）、历史查看与恢复、版本描述加密迁移衔接，详见 [v4.6.0 发布说明](docs/releases/v4.6.0.md)。
 - **v4.5.0 (2026-12-17)**：现代密码散列（Argon2id/bcrypt）+ HTTPS 登录 v2，兼容旧版 32 位挑战应答；Cookie 安全属性增强，详见 [v4.5.0 发布说明](docs/releases/v4.5.0.md)。

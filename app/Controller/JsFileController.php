@@ -2,6 +2,7 @@
 namespace App\Controller;
 
 use App\Config\AppConfig;
+use App\Service\JsFileService;
 use App\Service\TemplateVersionService;
 
 abstract class JsFileController
@@ -24,6 +25,11 @@ abstract class JsFileController
         );
     }
 
+    private static function fileService(): JsFileService
+    {
+        return new JsFileService(static::path());
+    }
+
     private static function stringValue($value): ?string
     {
         return is_string($value) ? $value : null;
@@ -31,11 +37,9 @@ abstract class JsFileController
 
     public static function handle(string $cmd)
     {
-        $path = static::path();
-
         switch ($cmd) {
             case 'list':
-                return list_js_name_and_desc($path);
+                return self::fileService()->listEntries();
 
             case 'add':
                 if (isset($_POST['name'], $_POST['desc'], $_POST['content'])) {
@@ -48,8 +52,15 @@ abstract class JsFileController
                         }
                         return self::versionService()->add($name, $desc, $content);
                     }
-                    return save_js_desc($path, $_POST['desc'], $_POST['name'])
-                        && save_js_content($path, $_POST['content'], $_POST['name']);
+                    $name = self::stringValue($_POST['name']);
+                    $desc = self::stringValue($_POST['desc']);
+                    $content = self::stringValue($_POST['content']);
+                    if ($name === null || $desc === null || $content === null) {
+                        return false;
+                    }
+                    $service = self::fileService();
+                    return $service->saveDesc($name, $desc)
+                        && $service->saveContent($name, $content);
                 }
                 return false;
 
@@ -65,33 +76,43 @@ abstract class JsFileController
                         }
                         return self::versionService()->modify($oldName, $name, $desc, $content);
                     }
+                    $oldName = self::stringValue($_POST['old_name']);
+                    $name = self::stringValue($_POST['name']);
+                    $desc = self::stringValue($_POST['desc']);
+                    $content = self::stringValue($_POST['content']);
+                    if ($oldName === null || $name === null || $desc === null || $content === null) {
+                        return false;
+                    }
+                    $service = self::fileService();
                     $result = true;
-                    if ($_POST['old_name'] !== $_POST['name']) {
-                        $result = delete_js($path, $_POST['old_name']);
+                    if ($oldName !== $name) {
+                        $result = $service->deleteEntry($oldName);
                     }
                     if ($result) {
-                        $result = save_js_desc($path, $_POST['desc'], $_POST['name'])
-                            && save_js_content($path, $_POST['content'], $_POST['name']);
+                        $result = $service->saveDesc($name, $desc)
+                            && $service->saveContent($name, $content);
                     }
                     return $result;
                 }
                 return false;
 
             case 'get':
-                return isset($_GET['name']) ? load_js_content($path, $_GET['name']) : false;
+                $name = isset($_GET['name']) ? self::stringValue($_GET['name']) : null;
+                return $name === null ? false : self::fileService()->loadContent($name);
 
             case 'del':
                 if (self::versioningEnabled()) {
                     $name = isset($_GET['name']) ? self::stringValue($_GET['name']) : null;
                     return $name === null ? false : self::versionService()->delete($name);
                 }
-                return isset($_GET['name']) ? delete_js($path, $_GET['name']) : false;
+                $name = isset($_GET['name']) ? self::stringValue($_GET['name']) : null;
+                return $name === null ? false : self::fileService()->deleteEntry($name);
 
             case 'clear':
                 if (self::versioningEnabled()) {
                     return self::versionService()->clearAll();
                 }
-                return clear_js($path);
+                return self::fileService()->clearEntries();
 
             case 'history':
                 if (!self::versioningEnabled()) {

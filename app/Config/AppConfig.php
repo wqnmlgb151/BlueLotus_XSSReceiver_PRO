@@ -42,6 +42,15 @@ class AppConfig
         return 20;
     }
 
+    /** 记录数告警阈值；0 表示关闭，默认 2000 */
+    public static function largeDatasetWarn(): int
+    {
+        if (defined('LARGE_DATASET_WARN')) {
+            return max(0, (int) LARGE_DATASET_WARN);
+        }
+        return 2000;
+    }
+
     /** 是否启用KeepSession */
     public static function keepSession(): bool { return defined('KEEP_SESSION') && KEEP_SESSION; }
 

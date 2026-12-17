@@ -1,7 +1,7 @@
 # 后续演进路线图
 
 编制日期：2026-12-17
-基线版本：`v4.6.0`
+基线版本：`v4.8.0`
 相关文档：[版本控制与发布流程](release-process.md)、[优化计划与验收](optimization-plan.md)、[维护边界与依赖](maintenance-boundaries.md)、[依赖清单与升级评估](dependencies.md)、[备份、回滚与恢复](recovery-runbook.md)
 
 本路线图只描述后续阶段与进入条件，不替代各阶段的独立设计与验收记录。未满足进入条件的工作不提前合入发布。
@@ -34,7 +34,7 @@
 - [ ] 唯一记录 ID 默认值保持不变，待真实部署验证后再单独评估是否默认开启。
 - 未执行真实生产迁移、密钥更换或 TLS 反向代理部署验收，由部署方按恢复文档实施。
 
-## Phase 2.5：单人 CTF 定位补强（v4.7.0 起）
+## Phase 2.5：单人 CTF 定位补强（v4.7.0 / v4.8.0，已完成）
 
 定位声明与维护策略见 [maintenance-policy.md](maintenance-policy.md)，安全加固说明见 [security-hardening.md](security-hardening.md)。
 
@@ -42,7 +42,7 @@
 - [x] 只读安全自检（v4.7.0）：`self-check.php` CLI 与后台告警横幅，检测数据目录位置与 `.htaccess`。
 - [x] 去除 Flash 依赖（v4.7.0）：移除 ZeroClipboard，复制 JS 地址改用 Clipboard API + 回退。
 - [x] 定位与依赖治理（v4.7.0）：维护策略、依赖冻结、非目标清单。
-- [ ] 服务收敛与规模护栏（v4.8.0）：JS 文件读写收敛到 `JsFileService`、统一名称校验、`LARGE_DATASET_WARN` 提示。
+- [x] 服务收敛与规模护栏（v4.8.0）：JS 文件读写收敛到 `JsFileService`、统一名称校验、`LARGE_DATASET_WARN` 后台提示。
 
 ## Phase 3：性能与规模化（按预算触发，暂不启动）
 

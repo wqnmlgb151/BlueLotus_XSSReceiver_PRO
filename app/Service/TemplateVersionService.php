@@ -2,6 +2,7 @@
 namespace App\Service;
 
 use App\Helper\Crypto;
+use App\Helper\JsName;
 
 /**
  * 公共模板 / 我的 JS 的文件版版本管理。
@@ -10,7 +11,6 @@ use App\Helper\Crypto;
  */
 class TemplateVersionService
 {
-    private const NAME_REGEX = '/(?!((^(con)$)|^(con)\..*|(^(prn)$)|^(prn)\..*|(^(aux)$)|^(aux)\..*|(^(nul)$)|(^(nul)\..*)|(^(com)[1-9]$)|^(com)[1-9]\..*|(^(lpt)[1-9]$)|^(lpt)[1-9]\..*)|^\s+|.*\s$)(^[^\/\\\:\*\?\"\<\>\|]{1,255}$)/';
     private const VERSION_REGEX = '/\A[0-9]{8}-[0-9]{6}-[0-9a-f]{8}\z/';
     private const DEFAULT_LIMIT = 20;
 
@@ -42,7 +42,7 @@ class TemplateVersionService
 
     public static function isValidName(string $name): bool
     {
-        return preg_match(self::NAME_REGEX, $name) === 1;
+        return JsName::isValid($name);
     }
 
     public static function isValidVersionId(string $versionId): bool

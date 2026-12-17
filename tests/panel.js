@@ -32,6 +32,7 @@ function $(key) {
     return {
         val(value) { if (arguments.length) { values[key] = value; return this; } return values[key]; },
         trim() { return this; }, empty() { return this; }, append() { return this; }, text() { return this; },
+        show() { return this; }, hide() { return this; }, length: 1,
         on(name, fn) { events[key + ':' + name] = fn; return this; }
     };
 }
@@ -98,3 +99,5 @@ for (const [file, cmd] of [
 console.log('PASS template/myjs version history wiring (source and runtime)');
 assert(!adminHtml.includes('ZeroClipboard.min.js'), 'admin no longer loads ZeroClipboard script');
 console.log('PASS Flash clipboard dependency removed from admin runtime');
+assert(adminHtml.includes('id="datasetWarning"') && adminHtml.includes('large_dataset'), 'admin renders large dataset warning');
+console.log('PASS dataset warning wiring present');

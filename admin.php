@@ -33,6 +33,8 @@ $securityAuditWarnings = \App\Helper\SecurityAudit::warnings(\App\Helper\Securit
         </ul>
     </div>
 <?php } ?>
+    <div class="container-fluid" id="datasetWarning" style="display:none;background:#e7f1ff;color:#084298;border-bottom:1px solid #b6d4fe;padding:8px 15px;"></div>
+
     <div class="container-fluid">
         <div class="row row-offcanvas row-offcanvas-left">
             <div id="nav-section" class="col-xs-12 column">
@@ -429,6 +431,12 @@ $securityAuditWarnings = \App\Helper\SecurityAudit::warnings(\App\Helper\Securit
         function refreshStats() {
             $.getJSON('api.php?cmd=stats&project=' + encodeURIComponent($projSel.val()), function(d) {
                 $('#statTotal').text(d.total); $('#statToday').text(d.today); $('#statWeek').text(d.week);
+                var warnDiv = $('#datasetWarning');
+                if (d.large_dataset) {
+                    warnDiv.text(d.dataset_warning || '记录数较多，列表/导出可能变慢，建议导出归档后清理。').show();
+                } else {
+                    warnDiv.text('').hide();
+                }
             }).fail(function(){ $('#statTotal,#statToday,#statWeek').text('--'); });
         }
         function doExport(fmt) {

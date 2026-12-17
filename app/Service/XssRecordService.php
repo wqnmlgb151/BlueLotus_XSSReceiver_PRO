@@ -141,12 +141,17 @@ class XssRecordService
         }
 
         arsort($ipMap);
+        $total = count($all);
+        $warnThreshold = AppConfig::largeDatasetWarn();
+        $largeDataset = $warnThreshold > 0 && $total >= $warnThreshold;
         return [
-            'total'       => count($all),
-            'today'       => $todayCount,
-            'week'        => $weekCount,
-            'top_ips'     => array_slice($ipMap, 0, 10),
-            'hourly_dist' => $hourDist,
+            'total'           => $total,
+            'today'           => $todayCount,
+            'week'            => $weekCount,
+            'top_ips'         => array_slice($ipMap, 0, 10),
+            'hourly_dist'     => $hourDist,
+            'large_dataset'   => $largeDataset,
+            'dataset_warning' => $largeDataset ? '记录数已达 ' . $total . ' 条（提示阈值 ' . $warnThreshold . '），列表/搜索/导出的全量扫描可能变慢，建议导出归档后清理。' : '',
         ];
     }
 

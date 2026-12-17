@@ -198,3 +198,9 @@ CSRF 收紧依赖 api.php、admin.php、三个 src/js/load*.js 和对应 static/
 - 回退到 v4.5.0 或更早版本时，旧代码会忽略该目录，不影响当前模板文件；可保留以便再次升级，也可确认无需历史后手动移除。
 - 关闭 `TEMPLATE_VERSION_ENABLE` 仅停止记录/读取历史，不会删除已有版本目录；`del` / `clear` 开启时会同步清理对应历史，此操作不保留回收站，误删依赖备份恢复。
 - 版本快照的描述使用 `Crypto` 加密；如执行加密格式迁移，`change_encrypt_pass.php` 会扫描 `template-versions/*/*/v-*.desc`，随业务描述一起迁移与恢复。
+
+## 16. v4.7.0 / v4.8.0 补强说明（2026-12-17）
+
+- v4.7.0 不改变存储格式与加密格式；仅新增只读 `self-check.php`、后台安全提醒、安装器安全默认值与去 Flash 复制。升级后先运行 `php self-check.php` 查看告警，再按 `docs/security-hardening.md` 调整现有 `config.php`（不会自动改写）。
+- v4.8.0 将 JS 模板/我的 JS 读写从 `dio.php` 全局函数迁移至 `App\Service\JsFileService`，返回结构与文件布局不变；`dio.php` 保留 `loadForbiddenIPList`/`saveForbiddenIPList` 与 `FILE_REGEX` 兼容常量。
+- 回退到 v4.7.0 或更早版本时，JS 模板/我的 JS 当前文件与 `DATA_PATH` 无需转换；如新增 `LARGE_DATASET_WARN` 配置仅影响后台提示，旧版本忽略未知常量。
