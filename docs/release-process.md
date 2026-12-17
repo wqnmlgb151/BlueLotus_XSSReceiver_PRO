@@ -29,12 +29,15 @@
 ## 3. 发布前检查（必须执行）
 
 1. 确认工作区干净，所有预期改动已提交。
-2. 运行完整离线回归：
+2. 运行发布前校验与完整离线回归：
 
    ```powershell
+   pwsh -File scripts/verify-release.ps1 -Php <PHP8可执行路径>
    pwsh -File tests/run.ps1 -Php <PHP8可执行路径>
    node tests/panel.js
    ```
+
+   `verify-release.ps1` 自动检查版本号一致性、跟踪文件边界、全部 PHP 语法、运行 JS 产物一致性并运行离线回归；可用 `-SkipTests` / `-SkipSyntax` / `-SkipJsBuild` 只跑其中一部分。
 
 3. 如修改了前端维护源文件（`src/js/`），重新构建运行产物并核对差异：
 
@@ -42,7 +45,7 @@
    node scripts/build-panel.js
    ```
 
-4. 如新增或修改 PHP 文件，运行语法检查（PHP 8.x）。
+4. 如新增或修改 PHP 文件，运行语法检查（PHP 8.x）；`verify-release.ps1` 已包含逐文件 `php -l`。
 5. 记录变更文件、验证命令与结果、已知限制；不得声称未执行的验收已通过。
 6. 涉及数据格式、加密或认证变更时，必须先更新 `docs/recovery-runbook.md` 和发布说明中的升级/回退要求。
 

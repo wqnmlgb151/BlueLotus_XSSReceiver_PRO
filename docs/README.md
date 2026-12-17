@@ -7,7 +7,10 @@
 | [实施计划与验收](optimization-plan.md) | 问题依据、阶段结果与自检记录；最后一节为当前状态 |
 | [备份、回滚与恢复](recovery-runbook.md) | 部署前备份和新旧 ID、AES、CSRF 配套回退 |
 | [维护边界与依赖](maintenance-boundaries.md) | 组件版本、容量限制和隔离 Web 验证复现 |
+| [依赖清单与升级评估](dependencies.md) | 前端库/PHPMailer 的本地版本、许可证与升级注意事项 |
+| [Payload 模板版本管理设计](payload-template-versioning.md) | Payload 模板版本管理草案（尚未实现） |
 | [性能原始数据](performance-baseline.json) | 本地合成数据单次测量，不是生产性能承诺 |
+| [v4.3.0 发布说明](releases/v4.3.0.md) | 版本控制、发布校验与 CI 变化 |
 | [v4.2.0 发布说明](releases/v4.2.0.md) | 功能变化、升级要求与验证范围 |
 
 统一变更记录见根目录 [CHANGELOG.md](../CHANGELOG.md)，当前版本号以根目录 [VERSION](../VERSION) 为准。

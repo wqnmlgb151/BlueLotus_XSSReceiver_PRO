@@ -1,27 +1,27 @@
 # 后续演进路线图
 
 编制日期：2026-12-17
-基线版本：`v4.2.0`（提交 `4dea57b`）
-相关文档：[版本控制与发布流程](release-process.md)、[优化计划与验收](optimization-plan.md)、[维护边界与依赖](maintenance-boundaries.md)、[备份、回滚与恢复](recovery-runbook.md)
+基线版本：`v4.3.0`
+相关文档：[版本控制与发布流程](release-process.md)、[优化计划与验收](optimization-plan.md)、[维护边界与依赖](maintenance-boundaries.md)、[依赖清单与升级评估](dependencies.md)、[备份、回滚与恢复](recovery-runbook.md)
 
 本路线图只描述后续阶段与进入条件，不替代各阶段的独立设计与验收记录。未满足进入条件的工作不提前合入发布。
 
-## Phase 0：版本控制规范化（当前基线）
+## Phase 0：版本控制规范化（已完成，v4.3.0）
 
-- 根目录 `VERSION` 作为版本号单一来源（当前 `4.2.0`）。
+- 根目录 `VERSION` 作为版本号单一来源（当前 `4.3.0`）。
 - `CHANGELOG.md` 作为统一变更记录，`docs/releases/vX.Y.Z.md` 保留每版升级说明。
 - `docs/release-process.md` 固化分支、提交、标签、发布包与回退流程。
 - `scripts/package-release.ps1` 校验版本号、工作区、标签、发布说明与文档一致性。
 
-## Phase 1：工程质量与可维护性（v4.3.0）
+## Phase 1：工程质量与可维护性（v4.3.0，已完成）
 
 进入条件：Phase 0 已完成；确认是否需要引入 CI。
 
-- 依赖升级评估：输出现有前端库、PHPMailer 的版本/许可证/兼容风险清单，不直接批量升级。
-- 发布前校验自动化：PHP 语法检查、版本一致性、包内敏感文件检查。
-- 可选：增加 GitHub Actions CI，在 Linux 下运行现有 CLI 回归与 `tests/panel.js`。
-- 可选：基础 Dockerfile（需先确认 PHP 扩展、目录权限模型与非官方镜像说明）。
-- README Roadmap 保留项：Payload 模板版本管理——先完成数据模型、兼容与回退设计，再评估是否进入本版本。
+- [x] 依赖升级评估：[依赖清单与升级评估](dependencies.md)，不直接批量升级。
+- [x] 发布前校验自动化：`scripts/verify-release.ps1`（版本一致性、敏感文件、PHP 语法、JS 产物、回归）。
+- [x] GitHub Actions CI：Ubuntu + PHP 8.0/8.2 + Node 20 运行现有回归与发布一致性检查。
+- [x] Payload 模板版本管理设计草案：[payload-template-versioning.md](payload-template-versioning.md)（尚未实现）。
+- [ ] 基础 Dockerfile：可选，待确认 PHP 扩展、目录权限模型与非官方镜像说明后另行评估。
 - 约束：不改变文件存储架构、现有入口与加密格式。
 
 ## Phase 2：安全格式演进（v4.4.0）

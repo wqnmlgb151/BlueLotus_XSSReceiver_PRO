@@ -6,6 +6,26 @@
 
 暂无。
 
+## [4.3.0] - 2026-12-17
+
+发布说明：[docs/releases/v4.3.0.md](docs/releases/v4.3.0.md)
+
+### Added
+
+- 新增 `scripts/verify-release.ps1`：自动检查版本号一致性、敏感文件边界、PHP 语法、运行 JS 产物与离线回归。
+- 新增 GitHub Actions CI（Ubuntu、PHP 8.0/8.2、Node 20）运行现有离线回归与发布一致性检查。
+- 新增 [依赖清单与升级评估](docs/dependencies.md) 与 [Payload 模板版本管理设计草案](docs/payload-template-versioning.md)。
+- 新增 `VERSION`、`CHANGELOG.md`、路线图与发布流程文档，版本控制规范化。
+
+### Changed
+
+- `scripts/package-release.ps1` 从 `VERSION` 读取版本并校验工作区、标签、README 标题与发布说明；部署包包含 `VERSION` 与 `CHANGELOG.md`。
+- `README.md` 更新日志改为指向统一变更记录；文档索引补充路线图、发布流程、依赖清单与设计草案。
+
+### Fixed
+
+- 修复 PHPMailer 5.2.22 捆绑文件中 PHP 8 不再支持的 `__autoload()` 回退与花括号偏移访问，使 `mail.php` 及全部 PHP 文件通过 PHP 8 语法检查。
+
 ## [4.2.0] - 2026-10-30
 
 发布说明：[docs/releases/v4.2.0.md](docs/releases/v4.2.0.md)

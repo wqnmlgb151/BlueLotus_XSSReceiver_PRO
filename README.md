@@ -1,4 +1,4 @@
-# BlueLotus XSSReceiver Pro v4.2.0
+# BlueLotus XSSReceiver Pro v4.3.0
 
 > 本项目基于原 [BlueLotus_XSSReceiver](https://github.com/firesunCN/BlueLotus_XSSReceiver) (作者: firesun / 蓝莲花战队) 进行二次开发升级。
 > 原项目是一个优秀的CTF比赛练手项目，设计理念出色，时至今日仍能正常使用。
@@ -226,7 +226,7 @@ PHP 测试只在新建的系统临时目录写入合成数据，不读取真实�
 
 保活仅默认允许与平台相同协议、主机、端口的目标。白名单可指定 `host:port`；不带端口的主机仅允许相应 HTTP/HTTPS 默认端口。每次重定向重新校验，跨主机使用显式白名单，DNS 解析与网络隔离仍需部署方控制。cURL 缺失时保活返回 503，不再因扩展未加载而显示内部错误。
 
-完整离线回归可运行 `pwsh -File tests/run.ps1 -Php <PHP8可执行路径>`。真实 HTTP 与浏览器验证使用 `tests/prepare-web.ps1` 生成的隔离副本，配置和测试凭据均为合成值；`tests/web.mjs` 只接受回环目标。性能原始数据见 [本地基线](docs/performance-baseline.json)，依赖清单见 [维护边界](docs/maintenance-boundaries.md)。
+完整离线回归可运行 `pwsh -File tests/run.ps1 -Php <PHP8可执行路径>`；发布前校验可运行 `pwsh -File scripts/verify-release.ps1 -Php <PHP8可执行路径>`（版本号一致性、敏感文件、PHP 语法、JS 产物与回归）。真实 HTTP 与浏览器验证使用 `tests/prepare-web.ps1` 生成的隔离副本，配置和测试凭据均为合成值；`tests/web.mjs` 只接受回环目标。性能原始数据见 [本地基线](docs/performance-baseline.json)，依赖清单见 [依赖清单与升级评估](docs/dependencies.md) 与 [维护边界](docs/maintenance-boundaries.md)。
 
 ## 修改数据加密密码，加密方式
 
@@ -275,6 +275,7 @@ PHP 测试只在新建的系统临时目录写入合成数据，不读取真实�
 
 版本号规则: `x.y.z` — x 重大架构变更 / y 功能新增 / z Bug修复。当前版本号以根目录 [VERSION](VERSION) 为准，完整变更记录见 [CHANGELOG.md](CHANGELOG.md)，发布与标签规范见 [发布流程](docs/release-process.md)。
 
+- **v4.3.0 (2026-12-17)**：发布前校验脚本、GitHub Actions CI、依赖清单与 Payload 模板版本管理设计草案，详见 [v4.3.0 发布说明](docs/releases/v4.3.0.md)。
 - **v4.2.0 (2026-10-30)**：记录完整性与兼容性修复（唯一记录 ID、嵌套参数、中文搜索、CSRF Token、保活逐跳校验等），详见 [v4.2.0 发布说明](docs/releases/v4.2.0.md)。
 - **v4.1.0 (2026-08-04)**：架构接线、SSRF 防护、密码校验与导出安全加固。
 - **v4.0.0 (2026-07-29)**：PHP 8.x 兼容、CSRF Token、多项目管理与分层架构。
@@ -292,7 +293,7 @@ PHP 测试只在新建的系统临时目录写入合成数据，不读取真实�
 * [x] api.php 上帝文件拆分（290行 → 31行路由层）
 * [x] dio.php 去重（XSS记录函数迁移至FileStorage）
 * [x] functions.php 胶水层移除
-* [ ] Payload模板版本管理
+* [ ] Payload模板版本管理（设计草案见 [docs/payload-template-versioning.md](docs/payload-template-versioning.md)，尚未实现）
 
 ## 原项目TODO
 * 支持SAE
