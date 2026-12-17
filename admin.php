@@ -1,6 +1,7 @@
 <?php
 define('IN_XSS_PLATFORM', true);
 require_once('auth.php');
+$securityAuditWarnings = \App\Helper\SecurityAudit::warnings(\App\Helper\SecurityAudit::run());
 ?>
 <!DOCTYPE html>
 <html>
@@ -22,6 +23,16 @@ require_once('auth.php');
 
 <body>
 
+<?php if (!empty($securityAuditWarnings)) { ?>
+    <div class="container-fluid" id="securityAuditBanner" style="background:#fff3cd;color:#664d03;border-bottom:1px solid #ffe69c;padding:8px 15px;">
+        <strong>安全自检提醒：</strong>
+        <ul style="margin:4px 0 0 18px;">
+<?php foreach ($securityAuditWarnings as $auditWarning) { ?>
+            <li><?php echo htmlspecialchars($auditWarning['message'], ENT_QUOTES, 'UTF-8'); ?></li>
+<?php } ?>
+        </ul>
+    </div>
+<?php } ?>
     <div class="container-fluid">
         <div class="row row-offcanvas row-offcanvas-left">
             <div id="nav-section" class="col-xs-12 column">
@@ -396,7 +407,6 @@ require_once('auth.php');
     <script type="text/javascript" src="static/js/jquery-ui.min.js"></script>
     <script type="text/javascript" src="static/js/bootstrap.min.js"></script>
     <script type="text/javascript" src="static/js/beautify.min.js"></script>
-    <script type="text/javascript" src="static/js/ZeroClipboard.min.js"></script>
     <script type="text/javascript" src="static/js/ace.js"></script>
     <script type="text/javascript" src="static/js/jsmin.min.js"></script>
     <script type="text/javascript" src="static/js/js_encode.min.js"></script>

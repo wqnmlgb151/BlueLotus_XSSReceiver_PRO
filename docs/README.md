@@ -3,6 +3,8 @@
 | 文档 | 用途 |
 |---|---|
 | [后续演进路线图](roadmap.md) | 后续阶段、进入条件与范围边界 |
+| [项目定位与维护策略](maintenance-policy.md) | 单人 CTF 定位、非目标、依赖冻结与发布纪律 |
+| [安全加固指南](security-hardening.md) | 新安装安全默认值、数据目录保护、自检命令与后台提醒 |
 | [版本控制与发布流程](release-process.md) | 版本号来源、分支/提交/标签规范与发布检查清单 |
 | [实施计划与验收](optimization-plan.md) | 问题依据、阶段结果与自检记录；最后一节为当前状态 |
 | [备份、回滚与恢复](recovery-runbook.md) | 部署前备份和新旧 ID、AES、CSRF 配套回退 |
@@ -10,6 +12,7 @@
 | [依赖清单与升级评估](dependencies.md) | 前端库/PHPMailer 的本地版本、许可证与升级注意事项 |
 | [Payload 模板版本管理](payload-template-versioning.md) | JS 模板/我的 JS 版本管理实现说明（默认关闭） |
 | [性能原始数据](performance-baseline.json) | 本地合成数据单次测量，不是生产性能承诺 |
+| [v4.7.0 发布说明](releases/v4.7.0.md) | 安全默认值、自检、去 Flash 与定位治理 |
 | [v4.6.0 发布说明](releases/v4.6.0.md) | JS 模板版本管理、历史恢复与描述迁移衔接 |
 | [v4.5.0 发布说明](releases/v4.5.0.md) | 现代密码散列、登录 v2 与 HTTPS 要求 |
 | [v4.4.0 发布说明](releases/v4.4.0.md) | 认证加密 v2、迁移工具与兼容性说明 |

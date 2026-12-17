@@ -6,6 +6,23 @@
 
 暂无。
 
+## [4.7.0] - 2026-12-17
+
+发布说明：[docs/releases/v4.7.0.md](docs/releases/v4.7.0.md)
+
+### Added
+
+- 新增 `app/Helper/SecurityAudit.php` 与根目录 `self-check.php`（CLI-only，`--json` 可选）：只读检测唯一 ID、加密 v2、AES-GCM 可用性、口令强度、现代密码哈希、数据目录是否位于 Web 根目录、`.htaccess` 拒绝规则、可信代理/保活提示，不输出任何密钥或哈希实值。
+- 管理后台顶部新增只读「安全自检提醒」横幅。
+- 新增 `docs/security-hardening.md`、`docs/maintenance-policy.md`，明确单人 CTF 定位、非目标与依赖冻结策略。
+
+### Changed
+
+- 新安装默认值收紧：`install.php` 与 `config-sample.php` 默认启用 `UNIQUE_RECORD_ID_ENABLE`、`ENCRYPT_V2_ENABLE`、`TEMPLATE_VERSION_ENABLE`；安装器预检 AES-256-GCM，拒绝默认密码 `bluelotus` 与默认/过短加密口令，接受绝对路径配置并在数据目录位于 Web 根目录内时提示。
+- `config-sample.php` 加密口令占位改为 `CHANGE_ME_STRONG_PASSPHRASE`，注释强调部署前替换密码与运行自检。
+- 后台移除 ZeroClipboard（Flash）加载；`src/js/loadjstemplate.js`、`src/js/loadmyjs.js` 及对应 minified 产物改用 `navigator.clipboard.writeText` + `document.execCommand('copy')` 回退，并提示复制成功/失败。
+- `docs/dependencies.md` 标记 ZeroClipboard 废弃并加入冻结策略；`docs/roadmap.md` 移除多用户/SQL 等非目标并新增 Phase 2.5。
+
 ## [4.6.0] - 2026-12-17
 
 发布说明：[docs/releases/v4.6.0.md](docs/releases/v4.6.0.md)

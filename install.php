@@ -72,7 +72,11 @@ switch($step) {
             display_setup_form( '登录密码不可为空' );
             $error = true;
         }
-        else if ( !preg_match( '/^[0-9a-zA-Z_\/\\\.]+$/' , $data_path ) ) {
+        else if ( strcasecmp(trim($_POST['pass'] ?? ''), 'bluelotus') === 0 ) {
+            display_setup_form( '禁止使用默认密码 bluelotus，请设置新密码' );
+            $error = true;
+        }
+        else if ( !preg_match( '/^[0-9a-zA-Z_\/\\\.\:]+$/' , $data_path ) ) {
             display_setup_form( 'xss数据存储路径非法' );
             $error = true;
         }
@@ -89,7 +93,7 @@ switch($step) {
             display_setup_form( 'js模板存储路径非法' );
             $error = true;
         }
-        else if ( !preg_match( '/^[0-9a-zA-Z_\/\\\.]+$/' , $js_template_path ) ) {
+        else if ( !preg_match( '/^[0-9a-zA-Z_\/\\\.\:]+$/' , $js_template_path ) ) {
             display_setup_form( 'js模板存储路径非法' );
             $error = true;
         }
@@ -105,7 +109,7 @@ switch($step) {
             display_setup_form( '我的js存储路径非法' );
             $error = true;
         }
-        else if ( !preg_match( '/^[0-9a-zA-Z_\/\\\.]+$/' , $my_js_path ) ) {
+        else if ( !preg_match( '/^[0-9a-zA-Z_\/\\\.\:]+$/' , $my_js_path ) ) {
             display_setup_form( '我的js存储路径非法' );
             $error = true;
         }
@@ -119,6 +123,14 @@ switch($step) {
         }
         else if ( $encrypt_enable && $encrypt_pass==='' ) {
             display_setup_form( '加密密码不可为空' );
+            $error = true;
+        }
+        else if ( $encrypt_enable && (strlen($encrypt_pass) < 8 || strcasecmp(trim($encrypt_pass), 'bluelotus') === 0) ) {
+            display_setup_form( '加密密码不得使用默认值，且长度至少 8 位' );
+            $error = true;
+        }
+        else if ( $encrypt_enable && !\App\Helper\Crypto::v2Available() ) {
+            display_setup_form( '当前 PHP 缺少 AES-256-GCM（OpenSSL）支持，无法启用认证加密 v2，请先启用 OpenSSL 扩展' );
             $error = true;
         }
         else if ( $encrypt_type!=="RC4" && $encrypt_type !== "AES" ) {
@@ -145,17 +157,18 @@ if(!defined('IN_XSS_PLATFORM')) {
 }
 
 CONFIG;
-            $config_str .= 'define("PASS", '.json_encode($pass).');//后台登录密码：默认密码bluelotus' . PHP_EOL;
+            $config_str .= 'define("PASS", '.json_encode($pass).');//后台登录密码（现代散列，登录需要 HTTPS）' . PHP_EOL;
             //正则判断过，不做json_encode处理
             $config_str .= 'define("DATA_PATH", "'.$data_path.'");//xss记录、封禁ip列表存放目录' . PHP_EOL;
+            $config_str .= 'define("UNIQUE_RECORD_ID_ENABLE", true);//新安装默认启用唯一记录ID' . PHP_EOL;
             $config_str .= 'define("JS_TEMPLATE_PATH", "'.$js_template_path.'");//js模板存放目录' . PHP_EOL;
             $config_str .= 'define("MY_JS_PATH", "'.$my_js_path.'");//我的js存放目录' . PHP_EOL;
-            $config_str .= 'define("TEMPLATE_VERSION_ENABLE", false);//是否启用JS模板/我的JS版本管理' . PHP_EOL;
+            $config_str .= 'define("TEMPLATE_VERSION_ENABLE", true);//新安装默认启用JS模板/我的JS版本管理' . PHP_EOL;
             $config_str .= 'define("TEMPLATE_VERSION_LIMIT", 20);//单条目最多保留的历史版本数' . PHP_EOL;
             $config_str .= 'define("ENCRYPT_ENABLE", '.($encrypt_enable?"true":"false").');//是否加密“xss记录，封禁ip列表，js描述”' . PHP_EOL;
             $config_str .= 'define("ENCRYPT_PASS", '.json_encode( $encrypt_pass).');//加密密码' . PHP_EOL;
-            $config_str .= 'define("ENCRYPT_TYPE", '.json_encode( $encrypt_type).');//加密方法（AES或RC4）' . PHP_EOL;
-            $config_str .= 'define("ENCRYPT_V2_ENABLE", false);//新写入使用认证加密 v2（BLS2:AES-256-GCM）' . PHP_EOL;
+            $config_str .= 'define("ENCRYPT_TYPE", '.json_encode( $encrypt_type).');//旧数据加密方法（AES或RC4）' . PHP_EOL;
+            $config_str .= 'define("ENCRYPT_V2_ENABLE", true);//新写入默认使用认证加密 v2（BLS2:AES-256-GCM）' . PHP_EOL;
             $config_str .= 'define("KEEP_SESSION", '.($keep_session_enable?"true":"false").');//是否启用KEEP_SESSION功能，需要外部定时访问keepsession.php' . PHP_EOL;    
             $config_str .= 'define("ADMIN_IP_CHECK_ENABLE", '.($admin_ip_check_enable?"true":"false").');//是否启用管理员ip认证，启用后，当xss平台发现ip变化，将会踢出管理员要求重新登录，如果发现经常异常退出控制面板，请关闭此项认证' . PHP_EOL;
             $config_str .= 'define("XFF_ENABLE", '.($xff_enable?"true":"false").');//是否使用HTTP_X_FORWARDED_FOR的地址来代替REMOTE_ADDR，当且仅当存在反代的情况下才须开启，开启须谨慎！' . PHP_EOL;
@@ -192,6 +205,14 @@ CONFIG;
 
 <h1>安装成功</h1>
 <p>XSS平台安装成功，请点下方链接登录后台！</p>
+<?php
+$dataReal = realpath($data_path);
+$docReal = isset($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : false;
+if ($dataReal !== false && $docReal !== false && \App\Helper\SecurityAudit::isPathInside($dataReal, $docReal)) {
+    echo '<p style="color:#b00;">注意：数据目录位于 Web 根目录内，请确保 Apache .htaccess 生效（nginx/IIS 需自行配置等价拒绝访问规则），或改放到 Web 根目录外。</p>';
+}
+?>
+<p>后台密码使用现代散列，登录需要 HTTPS；纯 HTTP 测试环境请参考 README 配置旧哈希或可信 TLS 反向代理。</p>
 
 <p class="step"><a href="login.php" class="button button-large">登录</a></p>
 <?php
@@ -228,8 +249,8 @@ function display_setup_form( $error = null ) {
     $xff_enable= isset( $_POST['xff_enable'] ) ? true : false;
     $mail_enable = isset( $_POST['mail_enable'] ) ? true : false;
     
-    $pass = isset( $_POST['pass'] ) ? stripStr($_POST['pass']) : 'bluelotus';
-    $encrypt_pass = isset( $_POST['encrypt_pass'] ) ? stripStr($_POST['encrypt_pass']) : 'bluelotus';
+    $pass = isset( $_POST['pass'] ) ? stripStr($_POST['pass']) : '';
+    $encrypt_pass = isset( $_POST['encrypt_pass'] ) ? stripStr($_POST['encrypt_pass']) : '';
     $mail_pass = isset( $_POST['mail_pass'] ) ? stripStr($_POST['mail_pass']) : 'xxxxxx';
     
     $data_path = isset($_POST['data_path']) ? stripStr(trim( $_POST['data_path'] )) : 'data';

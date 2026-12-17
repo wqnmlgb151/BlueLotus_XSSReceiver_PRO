@@ -92,5 +92,9 @@ for (const [file, cmd] of [
     assert(source.includes('encodeURIComponent'), file + ' encodes names/version ids');
     assert(source.includes("$('<option>')") && source.includes('.text('), file + ' builds version options safely with text()');
     assert(!source.includes('version.html('), file + ' never injects version labels as HTML');
+    assert(!source.includes('ZeroClipboard'), file + ' no longer uses Flash ZeroClipboard');
+    assert(source.includes('navigator.clipboard') && source.includes('writeText') && source.includes('execCommand'), file + ' copies via Clipboard API with execCommand fallback');
 }
 console.log('PASS template/myjs version history wiring (source and runtime)');
+assert(!adminHtml.includes('ZeroClipboard.min.js'), 'admin no longer loads ZeroClipboard script');
+console.log('PASS Flash clipboard dependency removed from admin runtime');

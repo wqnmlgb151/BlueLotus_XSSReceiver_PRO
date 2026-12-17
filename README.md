@@ -1,4 +1,4 @@
-# BlueLotus XSSReceiver Pro v4.6.0
+# BlueLotus XSSReceiver Pro v4.7.0
 
 > 本项目基于原 [BlueLotus_XSSReceiver](https://github.com/firesunCN/BlueLotus_XSSReceiver) (作者: firesun / 蓝莲花战队) 进行二次开发升级。
 > 原项目是一个优秀的CTF比赛练手项目，设计理念出色，时至今日仍能正常使用。
@@ -54,7 +54,9 @@
 * 根据提示配置xss平台
 * 安装时为 PHP 运行账户授予数据、模板、我的 JS 目录及生成配置所需的最小写权限；安装后收回项目根目录的写权限，不要递归赋予所有用户写权限。
 * 完成安装，访问`http://网站地址/admin.php登录后台`
+* 新安装默认开启唯一记录 ID、认证加密 v2、模板版本管理，并拒绝默认密码 `bluelotus` 与弱加密口令；安装前需 PHP OpenSSL 支持 AES-256-GCM。
 * 安装程序会生成现代密码哈希（Argon2id/bcrypt）；使用现代哈希登录**必须通过 HTTPS**。纯 HTTP 本地环境如需沿用旧式挑战应答登录，可将 `config.php` 的 `PASS` 改为旧版 32 位哈希（`config-sample.php` 保留默认示例）或仅部署在可信 TLS 反向代理后并启用 `AUTH_TRUST_X_FORWARDED_PROTO`。
+* 安装完成后可运行 `php self-check.php` 查看安全自检告警，并参考 [安全加固指南](docs/security-hardening.md)（数据目录建议放到 Web 根目录外）。
 * 当有请求访问/index.php?a=xxx&b=xxxx，所有携带数据包括get，post，cookie，httpheaders，客户端信息都会记录
 * 如不做二次开发，可直接删除根目录下diff、guide、src目录
 * 如果有权限，请开启Apache中的AllowOverride以使.htaccess生效（可选）
@@ -73,13 +75,16 @@
 * 上传所有文件至空间根目录
 * 将config-sample.php重命名为config.php，修改config.php，指定xss数据、我的js、js模板的存放目录，以及数据是否启用加密、加密密码、与加密方法（详细说明见文件注释）
 ```php
-define('PASS', '2a05218c7aa0a6dbd370985d984627b8');
-define('DATA_PATH', 'data');
+define('PASS', '2a05218c7aa0a6dbd370985d984627b8'); // 建议替换为现代哈希
+define('DATA_PATH', 'data'); // 建议放到 Web 根目录外
+define('UNIQUE_RECORD_ID_ENABLE', true);
 define('JS_TEMPLATE_PATH', 'template');
 define('MY_JS_PATH', 'myjs');
+define('TEMPLATE_VERSION_ENABLE', true);
 define('ENCRYPT_ENABLE', true);
-define('ENCRYPT_PASS', 'bluelotus');
-define('ENCRYPT_TYPE', 'RC4');
+define('ENCRYPT_PASS', 'CHANGE_ME_STRONG_PASSPHRASE'); // 必须替换
+define('ENCRYPT_TYPE', 'RC4'); // 旧格式兼容
+define('ENCRYPT_V2_ENABLE', true);
 ```
 * PASS 为登录密码哈希。推荐生成现代哈希（Argon2id/bcrypt，登录需要 HTTPS）：`php -r 'require "app/autoload.php"; echo \App\Helper\PasswordHasher::hash("你的密码");'`
 * 若继续使用旧版 32 位哈希（挑战应答兼容 HTTP），可运行: `php -r 'define("IN_XSS_PLATFORM", true); require "app/autoload.php"; echo \App\Helper\PasswordHasher::legacyHash("你的密码");'`
@@ -141,10 +146,10 @@ define('ENCRYPT_TYPE', 'RC4');
 
 ## JS模板版本管理 (Pro新增，默认关闭)
 
-* `config.php` 设置 `define('TEMPLATE_VERSION_ENABLE', true);` 启用（`TEMPLATE_VERSION_LIMIT` 默认 20）。
+* 新安装默认启用；也可在 `config.php` 设置 `define('TEMPLATE_VERSION_ENABLE', true);`（`TEMPLATE_VERSION_LIMIT` 默认 20）。
 * 公共模板与我的 JS 的新增、修改、改名、恢复自动保留历史快照；管理页编辑面板提供「历史版本」下拉与「查看」「恢复」按钮。
 * 历史数据保存在 `DATA_PATH/template-versions/`，描述快照继续经 `Crypto` 加密；版本目录随 `DATA_PATH` 一起备份。
-* 关闭开关时行为与旧版一致，不创建版本目录；旧条目在首次写入时自动生成 `legacy` 基础版本。
+* 关闭开关时行为与旧版一致，不创建版本目录；旧条目在首次写入时自动生成 `legacy` 基础版本。升级后请运行 `php self-check.php` 查看当前配置告警。
 * 删除条目/清空会同时清理对应历史；详细设计、API 与迁移工具衔接见 [Payload 模板版本管理](docs/payload-template-versioning.md)。
 
 ## keepsession功能
@@ -282,6 +287,7 @@ php change_encrypt_pass.php --restore --backup-dir=备份目录
 
 版本号规则: `x.y.z` — x 重大架构变更 / y 功能新增 / z Bug修复。当前版本号以根目录 [VERSION](VERSION) 为准，完整变更记录见 [CHANGELOG.md](CHANGELOG.md)，发布与标签规范见 [发布流程](docs/release-process.md)。
 
+- **v4.7.0 (2026-12-17)**：安全默认值（唯一 ID/认证加密 v2/模板版本管理默认开启）、`self-check.php` 与后台自检提醒、去 Flash 复制、维护策略与安全加固文档，详见 [v4.7.0 发布说明](docs/releases/v4.7.0.md)。
 - **v4.6.0 (2026-12-17)**：JS 模板/我的 JS 版本管理（默认关闭）、历史查看与恢复、版本描述加密迁移衔接，详见 [v4.6.0 发布说明](docs/releases/v4.6.0.md)。
 - **v4.5.0 (2026-12-17)**：现代密码散列（Argon2id/bcrypt）+ HTTPS 登录 v2，兼容旧版 32 位挑战应答；Cookie 安全属性增强，详见 [v4.5.0 发布说明](docs/releases/v4.5.0.md)。
 - **v4.4.0 (2026-12-17)**：BLS2 认证加密（AES-256-GCM）双格式读取、`ENCRYPT_V2_ENABLE` 开关与 CLI 迁移/恢复工具，详见 [v4.4.0 发布说明](docs/releases/v4.4.0.md)。

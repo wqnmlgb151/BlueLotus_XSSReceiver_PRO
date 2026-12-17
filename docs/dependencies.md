@@ -16,7 +16,7 @@
 | Font Awesome | 4.0.3 | `src/css/font-awesome.css`、`static/css/font-awesome.min.css` | CSS MIT / 字体 SIL OFL 1.1 | 图标字体 | 图标名与字体文件需成套替换 |
 | jQWidgets | 3.9.0 (2015-Oct) | `src/js/jqx*.js`、`static/js/jqwidgets.min.js`、`diff/` | CC BY-NC 3.0，商业用途需单独授权 | 后台表格、树、标签页、弹窗等主要组件 | 含仓库内自定义修改（`diff/`）；非商业授权限制沿用 README 说明；升级前需核对许可证并复现定制修改 |
 | Ace | 1.2.3 | `src/js/ace.js`、`static/js/ace.js`、mode/theme/worker 配套文件 | 以源文件上游许可为准（升级时复核） | JS 编辑器 | mode、theme、worker 文件需配套升级 |
-| ZeroClipboard | 2.3.0-beta.1 | `src/js/ZeroClipboard.min.js`、`static/js/ZeroClipboard.min.js` | MIT | 复制 JS 地址（Flash 方案） | beta 版本且依赖 Flash，属高风险替换项；替换需单独设计复制交互并做浏览器验证 |
+| ZeroClipboard | 2.3.0-beta.1 | `src/js/ZeroClipboard.min.js`、`static/js/ZeroClipboard.min.js`（v4.7.0 起**不再加载/已废弃**） | MIT | 原复制 JS 地址（Flash 方案） | 已由浏览器 Clipboard API + `execCommand('copy')` 回退替代；旧文件仅保留作历史参考，不再引入依赖 |
 | js_beautify | 文件头标注 2007-2013 | `src/js/beautify.js`、`static/js/beautify.min.js` | MIT | 编辑器格式化 | 需验证产物与编辑器调用兼容 |
 | JSMin | 2006-08-31 | `src/js/jsmin.js`、`static/js/jsmin.min.js` | 文件头 MIT 风格许可（Douglas Crockford / Franck Marcia） | 编辑器压缩与 `scripts/build-panel.js` 构建 | 构建脚本依赖其输出；替换会改变 minified 产物，需重新验收 |
 | XSSOR `js_encode` | 仓库移植版 | `src/js/js_encode.js`、`static/js/js_encode.min.js` | 文件头仅注明来源 `evilcos/xssor` 与移植修改，未附许可证文本 | XSSOR 编解码工具 | 升级/替换前需确认上游许可证；不得直接覆盖移植改动 |
@@ -30,6 +30,8 @@
 | CLI 测试工具 | PHP 8.x、Node.js、PowerShell 7 | `tests/`、`scripts/` | — | 回归与发布校验 | 不属于运行依赖；CI 使用 Ubuntu + PHP 8.0/8.2 + Node 20 |
 
 ## 3. 升级策略
+
+**定位声明**：本项目定位为单人 CTF/学习工具，采用依赖冻结策略（见 [项目定位与维护策略](maintenance-policy.md)）；除安全修复阻塞外不批量升级旧前端栈与 PHPMailer。
 
 1. **不批量升级**：前端库、PHPMailer 与编辑器组件分别评估、分别提交、分别验证。
 2. **文档先行**：每个组件升级前记录目标版本、许可证变化、兼容风险、回退方式和验证命令。

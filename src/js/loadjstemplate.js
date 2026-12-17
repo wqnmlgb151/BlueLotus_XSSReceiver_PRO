@@ -2,6 +2,37 @@
 var jsTemplate_source;
 var jsTemplate_dataAdapter;
 
+function jsTemplate_copyText(text) {
+    function fallback() {
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', 'readonly');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        var copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (e) {
+            copied = false;
+        }
+        document.body.removeChild(textarea);
+        if (copied) {
+            alert("JS地址已复制至剪贴板\n" + text);
+        } else {
+            alert("复制失败，请手动复制：\n" + text);
+        }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+            alert("JS地址已复制至剪贴板\n" + text);
+        }, fallback);
+    } else {
+        fallback();
+    }
+}
+
 $(document).ready(function() {
     var base_height = $("#nav-section").height() - $("#dash-logo").outerHeight(true);
     ////////////////
@@ -363,17 +394,13 @@ $(document).ready(function() {
                     break;
                 case 2:
                     tool.val("复制js地址");
-                    var client = new ZeroClipboard(tool);
-
-                    client.on("copy", function(event) {
+                    tool.click(function() {
                         var index = $("#jsTemplate_listbox").jqxListBox('getSelectedIndex');
                         if (index >= 0) {
-                            var clipboard = event.clipboardData;
                             var datarecord = jsTemplate_dataAdapter.records[index];
                             var pos = window.location.href.lastIndexOf("/");
                             var url = window.location.href.substr(0, pos + 1) + datarecord.js_uri;
-                            clipboard.setData("text/plain", url);
-                            //alert("JS地址已复制至剪切板\n" + url);
+                            jsTemplate_copyText(url);
                         } else {
                             alert("请先保存！");
                         }
