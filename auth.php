@@ -5,8 +5,12 @@ if (!defined('IN_XSS_PLATFORM')) {
 
 require_once('load.php');
 
-//设置httponly
+//设置httponly与Cookie安全属性
 ini_set('session.cookie_httponly', 1);
+ini_set('session.cookie_samesite', 'Lax');
+if (\App\Helper\Request::isHttps()) {
+    ini_set('session.cookie_secure', 1);
+}
 session_start();
 
 //判断登陆情况，ip和useragent是否改变，改变则强制退出

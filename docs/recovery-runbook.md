@@ -184,3 +184,10 @@ CSRF 收紧依赖 api.php、admin.php、三个 src/js/load*.js 和对应 static/
 3. 将 `config.php` 的 `ENCRYPT_PASS`、`ENCRYPT_V2_ENABLE` 恢复为迁移前设置；恢复失败时按第 3—6 节使用完整备份人工恢复，不得用备份覆盖当前未确认的数据。
 
 限制：旧格式 RC4/AES-CTR/无加密没有完整性认证；仅 v2 文件可检测篡改。工具不自动改写 `config.php`；启用 v2 写入需要 PHP OpenSSL 支持 AES-256-GCM，否则写入明确失败并记录日志。
+
+## 14. v4.5.0 登录密码散列回退（2026-12-17）
+
+- 现代密码哈希（`$argon2id$...` / `$2y$...`）与旧版 32 位 MD5 `PASS` 均受支持；升级前先备份真实 `config.php`。
+- 现代哈希登录要求 HTTPS（或显式开启 `AUTH_TRUST_X_FORWARDED_PROTO` 的可信 TLS 代理）；若 TLS 配置异常，可暂时恢复备份中的旧版 32 位 `PASS` 继续使用挑战应答登录，但旧哈希可离线爆破，仅作短期恢复手段。
+- 回退时不需要改动业务数据或加密配置；恢复旧 `PASS` 后确认 `login.php`、`auth.php`、`app/Helper/PasswordHasher.php`、`app/Helper/Request.php` 与 `config.php` 配套。
+- 如未开启 HTTPS，请保持 `AUTH_TRUST_X_FORWARDED_PROTO=false`，避免伪造代理头绕过明文登录限制。

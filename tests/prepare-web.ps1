@@ -22,6 +22,7 @@ define('ENCRYPT_PASS', 'synthetic-test-key');
 define('UNIQUE_RECORD_ID_ENABLE', true);
 define('ADMIN_IP_CHECK_ENABLE', true);
 define('XFF_ENABLE', false);
+define('AUTH_TRUST_X_FORWARDED_PROTO', true);
 define('MAIL_ENABLE', false);
 define('KEEP_SESSION', true);
 define('KEEP_SESSION_ALLOWED_HOSTS', ['127.0.0.1:8792']);

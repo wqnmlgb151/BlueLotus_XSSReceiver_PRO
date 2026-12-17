@@ -6,6 +6,23 @@
 
 暂无。
 
+## [4.5.0] - 2026-12-17
+
+发布说明：[docs/releases/v4.5.0.md](docs/releases/v4.5.0.md)
+
+### Added
+
+- `PasswordHasher` 支持现代密码散列：`hash()` 优先 Argon2id，环境不支持时回退 bcrypt；提供 `isModernHash`、`verifyModern`、`verify`、`needsRehash`，保留 `legacyHash` 与 `verifyChallenge` 兼容旧配置。
+- `login.php` 按 `PASS` 格式自动选择登录协议：现代哈希走 HTTPS 方式的 `password_verify` 登录，旧版 32 位哈希保持原挑战应答与 `login.min.js`。
+- 新增 `AUTH_TRUST_X_FORWARDED_PROTO`（默认 `false`）配置与 `Request::isHttps()`，仅显式开启时信任可信 TLS 反向代理的 `X-Forwarded-Proto: https`。
+- 登录与会话入口在 HTTPS 下设置 `session.cookie_secure`，并设置 `SameSite=Lax`。
+- 新增 `tests/password.php`；隔离 HTTP 测试 `tests/web.mjs` 覆盖现代哈希登录、纯 HTTP 拒绝与 HTTPS 代理头通过。
+
+### Changed
+
+- `install.php` 新安装生成现代密码哈希并输出 `AUTH_TRUST_X_FORWARDED_PROTO` 配置；`config-sample.php` 保留旧版哈希示例以兼容 HTTP 本地快速开始，并补充现代哈希生成说明。
+- `tests/prepare-web.ps1` 夹具启用可信代理协议配置以在回环 HTTP 测试现代登录。
+
 ## [4.4.0] - 2026-12-17
 
 发布说明：[docs/releases/v4.4.0.md](docs/releases/v4.4.0.md)

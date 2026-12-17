@@ -1,4 +1,4 @@
-# BlueLotus XSSReceiver Pro v4.4.0
+# BlueLotus XSSReceiver Pro v4.5.0
 
 > 本项目基于原 [BlueLotus_XSSReceiver](https://github.com/firesunCN/BlueLotus_XSSReceiver) (作者: firesun / 蓝莲花战队) 进行二次开发升级。
 > 原项目是一个优秀的CTF比赛练手项目，设计理念出色，时至今日仍能正常使用。
@@ -54,6 +54,7 @@
 * 根据提示配置xss平台
 * 安装时为 PHP 运行账户授予数据、模板、我的 JS 目录及生成配置所需的最小写权限；安装后收回项目根目录的写权限，不要递归赋予所有用户写权限。
 * 完成安装，访问`http://网站地址/admin.php登录后台`
+* 安装程序会生成现代密码哈希（Argon2id/bcrypt）；使用现代哈希登录**必须通过 HTTPS**。纯 HTTP 本地环境如需沿用旧式挑战应答登录，可将 `config.php` 的 `PASS` 改为旧版 32 位哈希（`config-sample.php` 保留默认示例）或仅部署在可信 TLS 反向代理后并启用 `AUTH_TRUST_X_FORWARDED_PROTO`。
 * 当有请求访问/index.php?a=xxx&b=xxxx，所有携带数据包括get，post，cookie，httpheaders，客户端信息都会记录
 * 如不做二次开发，可直接删除根目录下diff、guide、src目录
 * 如果有权限，请开启Apache中的AllowOverride以使.htaccess生效（可选）
@@ -80,7 +81,9 @@ define('ENCRYPT_ENABLE', true);
 define('ENCRYPT_PASS', 'bluelotus');
 define('ENCRYPT_TYPE', 'RC4');
 ```
-* PASS为登录密码hash，可用以下命令生成: `php -r '$salt="!KTMdg#^^I6Z!deIVR#SgpAI6qTN7oVl";$key="你的密码";$key=md5($salt.$key.$salt);$key=md5($salt.$key.$salt);$key=md5($salt.$key.$salt);echo $key;'`
+* PASS 为登录密码哈希。推荐生成现代哈希（Argon2id/bcrypt，登录需要 HTTPS）：`php -r 'require "app/autoload.php"; echo \App\Helper\PasswordHasher::hash("你的密码");'`
+* 若继续使用旧版 32 位哈希（挑战应答兼容 HTTP），可运行: `php -r 'define("IN_XSS_PLATFORM", true); require "app/autoload.php"; echo \App\Helper\PasswordHasher::legacyHash("你的密码");'`
+* `config-sample.php` 中的 `PASS` 示例为旧版 32 位哈希（默认密码 `bluelotus`）；`AUTH_TRUST_X_FORWARDED_PROTO` 仅在可信 TLS 反向代理后开启。
 * 赋予`DATA_PATH`，`MY_JS_PATH`，`JS_TEMPLATE_PATH`对应的目录写权限
 * 当有请求访问/index.php?a=xxx&b=xxxx，所有携带数据包括get，post，cookie，httpheaders，客户端信息都会记录
 * 可访问admin.php登录查看记录的数据，初始登录密码bluelotus
@@ -271,6 +274,7 @@ php change_encrypt_pass.php --restore --backup-dir=备份目录
 
 版本号规则: `x.y.z` — x 重大架构变更 / y 功能新增 / z Bug修复。当前版本号以根目录 [VERSION](VERSION) 为准，完整变更记录见 [CHANGELOG.md](CHANGELOG.md)，发布与标签规范见 [发布流程](docs/release-process.md)。
 
+- **v4.5.0 (2026-12-17)**：现代密码散列（Argon2id/bcrypt）+ HTTPS 登录 v2，兼容旧版 32 位挑战应答；Cookie 安全属性增强，详见 [v4.5.0 发布说明](docs/releases/v4.5.0.md)。
 - **v4.4.0 (2026-12-17)**：BLS2 认证加密（AES-256-GCM）双格式读取、`ENCRYPT_V2_ENABLE` 开关与 CLI 迁移/恢复工具，详见 [v4.4.0 发布说明](docs/releases/v4.4.0.md)。
 - **v4.3.0 (2026-12-17)**：发布前校验脚本、GitHub Actions CI、依赖清单与 Payload 模板版本管理设计草案，详见 [v4.3.0 发布说明](docs/releases/v4.3.0.md)。
 - **v4.2.0 (2026-10-30)**：记录完整性与兼容性修复（唯一记录 ID、嵌套参数、中文搜索、CSRF Token、保活逐跳校验等），详见 [v4.2.0 发布说明](docs/releases/v4.2.0.md)。

@@ -1,18 +1,24 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 const base = process.argv[2] || 'http://127.0.0.1:8791';
 assert(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'Only loopback fixtures allowed');
-const salt = '!KTMdg#^^I6Z!deIVR#SgpAI6qTN7oVl';
-const md5 = v => createHash('md5').update(v).digest('hex');
+const parseChallenge = html => {
+    const match = html.match(/id="firesunCheck"[\s\S]*?value="([a-f0-9]+)"/);
+    assert(match, 'login form contains challenge token');
+    return match[1];
+};
 const initial = await fetch(base + '/login.php');
 const cookie = initial.headers.getSetCookie()[0].split(';')[0];
-const html = await initial.text();
-const challenge = html.match(/id="firesunCheck"[\s\S]*?value="([a-f0-9]+)"/)[1];
-let password = 'fixture-pass';
-for (let i = 0; i < 3; i++) password = md5(salt + password + salt);
-for (let i = 0; i < 3; i++) password = md5(salt + password + challenge + salt);
-const login = await fetch(base + '/login.php', {method:'POST', redirect:'manual', headers:{Cookie:cookie, 'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams({password, firesunCheck:challenge})});
+const challenge = parseChallenge(await initial.text());
+// Modern PASS must reject plain HTTP even with the correct password and token.
+const insecure = await fetch(base + '/login.php', {method:'POST', redirect:'manual', headers:{Cookie:cookie, 'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams({password:'fixture-pass', firesunCheck:challenge})});
+assert.equal(insecure.status, 200);
+assert.match(await insecure.text(), /必须通过 HTTPS 登录/);
+// Fresh form/token (the rejected render rotates the session challenge), then HTTPS via trusted proxy header.
+const fresh = await fetch(base + '/login.php', {headers:{Cookie:cookie}});
+const freshCookie = fresh.headers.getSetCookie()[0]?.split(';')[0] || cookie;
+const challenge2 = parseChallenge(await fresh.text());
+const login = await fetch(base + '/login.php', {method:'POST', redirect:'manual', headers:{Cookie:freshCookie, 'Content-Type':'application/x-www-form-urlencoded', 'X-Forwarded-Proto':'https'}, body:new URLSearchParams({password:'fixture-pass', firesunCheck:challenge2})});
 assert.equal(login.status, 302);
 const session = login.headers.getSetCookie()[0].split(';')[0];
 const admin = await fetch(base + '/admin.php', {headers:{Cookie:session}});

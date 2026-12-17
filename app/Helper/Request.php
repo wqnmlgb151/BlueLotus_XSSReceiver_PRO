@@ -4,6 +4,28 @@ namespace App\Helper;
 class Request
 {
     /**
+     * 判断当前请求是否为 HTTPS。
+     * 仅当显式配置 AUTH_TRUST_X_FORWARDED_PROTO=true（可信 TLS 反向代理）时才信任 X-Forwarded-Proto。
+     */
+    public static function isHttps(): bool
+    {
+        if (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') {
+            return true;
+        }
+        if (isset($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443) {
+            return true;
+        }
+        if (defined('AUTH_TRUST_X_FORWARDED_PROTO') && AUTH_TRUST_X_FORWARDED_PROTO
+            && isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && is_string($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+            $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO']);
+            if (strtolower(trim($parts[0])) === 'https') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * 获取客户端真实IP地址
      */
     public static function getRealIP(): string
