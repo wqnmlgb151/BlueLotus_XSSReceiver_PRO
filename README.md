@@ -273,36 +273,11 @@ PHP 测试只在新建的系统临时目录写入合成数据，不读取真实�
 
 ## 更新日志
 
-版本号规则: `x.y.z` — x 重大架构变更 / y 功能新增 / z Bug修复。
+版本号规则: `x.y.z` — x 重大架构变更 / y 功能新增 / z Bug修复。当前版本号以根目录 [VERSION](VERSION) 为准，完整变更记录见 [CHANGELOG.md](CHANGELOG.md)，发布与标签规范见 [发布流程](docs/release-process.md)。
 
-### v4.2.0 (2026-10-30)
-
-- 新增可选唯一记录 ID，读取兼容旧记录；排他创建、原子替换与新旧 ID 的管理、通知及导出接线。
-- 修复嵌套参数、中文搜索、项目筛选、读取回写、失败提示和 AES/PHP 8.2 兼容问题。
-- API 统一要求会话 CSRF Token；导出及 jQWidgets 独立 AJAX 配套升级，移除 Referer 回退。
-- 保活按协议、主机和端口逐跳校验，修复相对重定向；缺少 cURL 返回 503。
-- 增加离线回归、HTTP/浏览器验证、可复现 JS 构建、性能基线和恢复文档。
-- 发布自检补齐 API 参数和损坏记录字段类型校验；发布包不包含本地配置、采集数据、测试夹具或浏览器证据。
-
-升级注意：唯一 ID 默认关闭，启用前完成备份与双格式读取部署；API 调用方必须发送 `X-CSRF-Token`。详见 [文档索引](docs/README.md) 与 [v4.2.0 发布说明](docs/releases/v4.2.0.md)。
-
-### v4.1.0 (2026-08)
-- **架构接线**: `app/Service` + `app/Storage` 全链路接入运行时，`dio.php` XSS记录函数去重（266→147行）
-- **上帝文件拆分**: `api.php` 从 290 行 switch-case 重构为 36 行路由层，拆出 4 个 Controller
-- **胶水层移除**: `functions.php` 删除，所有调用方直接引 `App\Helper\*` 静态方法
-- **SSRF 防护**: `keepsession.php` 新增 URL 白名单 + curl 协议限制 + 重定向逐跳校验 + CRLF 注入防护
-- **密码安全**: 哈希逻辑集中至 `PasswordHasher`，登录校验改用 `hash_equals`，随机数改用 `random_bytes`
-- **CSV 导出安全**: 公式注入防护（`=+-@` 前缀自动加 `\t`）
-- **`.gitignore` 加固**: 新增 `config.php` / `data/` 防误提交
-- 新增 `KEEP_SESSION_ALLOWED_HOSTS` 配置项
-
-### v4.0.0
-- PHP 8.x 全面兼容，移除废弃语法
-- CSRF Token 防护 + Session 固定防护 + 安全头 (`waf.php`)
-- 多项目管理（独立标识/Token/日志）
-- 日志搜索、JSON/CSV 导出、数据统计 API
-- 代码架构分层 (Controller/Service/Storage)
-- Docker / phpStudy / Ubuntu 部署支持
+- **v4.2.0 (2026-10-30)**：记录完整性与兼容性修复（唯一记录 ID、嵌套参数、中文搜索、CSRF Token、保活逐跳校验等），详见 [v4.2.0 发布说明](docs/releases/v4.2.0.md)。
+- **v4.1.0 (2026-08-04)**：架构接线、SSRF 防护、密码校验与导出安全加固。
+- **v4.0.0 (2026-07-29)**：PHP 8.x 兼容、CSRF Token、多项目管理与分层架构。
 
 ## Pro版Roadmap
 * [x] PHP 8.x 全面兼容

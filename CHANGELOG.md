@@ -1,0 +1,50 @@
+# 更新日志
+
+本文件记录所有值得注意的变更。版本号规则：`x.y.z` — x 重大架构变更 / y 功能新增 / z Bug修复。当前版本号以根目录 [VERSION](VERSION) 为准；发布流程见 [docs/release-process.md](docs/release-process.md)，每个版本的升级说明见 `docs/releases/`。
+
+## [Unreleased]
+
+暂无。
+
+## [4.2.0] - 2026-10-30
+
+发布说明：[docs/releases/v4.2.0.md](docs/releases/v4.2.0.md)
+
+### Added
+
+- 可选唯一记录 ID（秒级时间加 128 位随机后缀），新旧 ID 双格式兼容读取、查询、删除、统计、通知和 CSV 导出。
+- 增加离线 CLI 回归、隔离 HTTP/浏览器复现脚本、可复现的 JS 构建脚本、性能基线和恢复文档。
+- 增加 `scripts/package-release.ps1` 发布打包与 `SHA256SUMS.txt` 校验。
+
+### Changed
+
+- 记录写入使用同目录临时文件完成原子发布；创建使用排他发布，冲突返回失败。
+- 嵌套请求参数递归处理并限制嵌套深度；中文搜索按 Unicode 匹配。
+- 项目筛选、搜索、统计与导出路径统一；API 对非法参数类型返回 400。
+- 保活按协议、主机和端口逐跳校验，非默认端口白名单改用 `host:port`。
+
+### Fixed
+
+- 修复读取记录时回写归属地的副作用，以及写入失败不可见的问题。
+- 修复 AES 全局查找表作用域与 PHP 8.2 数值转换警告，保持旧密文格式兼容。
+- 修复 HTML 实体与中文搜索、损坏记录字段类型处理等问题。
+
+### Security
+
+- API 统一校验会话与 `X-CSRF-Token`，移除 Referer 回退；管理页三个数据适配器和导出请求同步携带 Token。
+- 缺少 cURL 扩展时保活返回 503，不再暴露内部错误。
+
+## [4.1.0] - 2026-08-04
+
+- 架构接线：`app/Service` + `app/Storage` 接入运行时，`api.php` 拆分为路由层与 4 个 Controller，移除 `functions.php` 胶水层。
+- `keepsession.php` 增加 URL 白名单、cURL 协议限制、重定向逐跳校验与 CRLF 注入防护。
+- 登录密码哈希逻辑集中至 `PasswordHasher`，校验改用 `hash_equals`，随机数改用 `random_bytes`。
+- CSV 导出增加公式注入防护；`.gitignore` 加固 `config.php` 与 `data/`。
+
+## [4.0.0] - 2026-07-29
+
+- PHP 8.x 全面兼容，移除废弃语法。
+- 增加 CSRF Token 防护、Session 固定防护与安全响应头（`waf.php`）。
+- 增加多项目管理（独立标识 / Token / 日志）、日志搜索、JSON/CSV 导出与统计 API。
+- 完成 Controller / Service / Storage 分层。
+- 支持 phpStudy / Ubuntu / 自建 Docker 部署说明；修复 SSRF 与密码校验。

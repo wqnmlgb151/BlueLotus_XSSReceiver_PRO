@@ -2,11 +2,15 @@
 
 | 文档 | 用途 |
 |---|---|
+| [后续演进路线图](roadmap.md) | 后续阶段、进入条件与范围边界 |
+| [版本控制与发布流程](release-process.md) | 版本号来源、分支/提交/标签规范与发布检查清单 |
 | [实施计划与验收](optimization-plan.md) | 问题依据、阶段结果与自检记录；最后一节为当前状态 |
 | [备份、回滚与恢复](recovery-runbook.md) | 部署前备份和新旧 ID、AES、CSRF 配套回退 |
 | [维护边界与依赖](maintenance-boundaries.md) | 组件版本、容量限制和隔离 Web 验证复现 |
 | [性能原始数据](performance-baseline.json) | 本地合成数据单次测量，不是生产性能承诺 |
 | [v4.2.0 发布说明](releases/v4.2.0.md) | 功能变化、升级要求与验证范围 |
+
+统一变更记录见根目录 [CHANGELOG.md](../CHANGELOG.md)，当前版本号以根目录 [VERSION](../VERSION) 为准。
 
 源码目录：`app/` 为分层后端，根目录 PHP 为入口，`src/` 为维护源文件，`static/` 为实际运行资源，`tests/` 为隔离回归，`scripts/` 为构建工具。`PHPMailer/`、`guide/` 和 `diff/` 保持历史依赖及参考用途，不作本轮批量整理。
 
