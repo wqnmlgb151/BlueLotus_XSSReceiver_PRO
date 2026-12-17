@@ -13,7 +13,10 @@ define('JS_TEMPLATE_PATH', 'template'); //js模板存放目录
 define('MY_JS_PATH', 'myjs'); //我的js存放目录
 define('ENCRYPT_ENABLE', true); //是否加密“xss记录，封禁ip列表，js描述”
 define('ENCRYPT_PASS', 'bluelotus'); //加密密码
-define('ENCRYPT_TYPE', 'RC4'); //加密方法（AES或RC4）
+define('ENCRYPT_TYPE', 'RC4'); //旧数据加密方法（AES或RC4），同时用于读取未迁移的旧格式
+// 新写入使用认证加密 v2（BLS2:AES-256-GCM）；默认 false 保持旧格式。需 ENCRYPT_ENABLE=true。
+// 首次启用前先备份并使用 change_encrypt_pass.php 迁移或确认新旧格式可混合读取。
+define('ENCRYPT_V2_ENABLE', false);
 define('KEEP_SESSION', true); //是否启用KEEP_SESSION功能，需要外部定时访问keepsession.php
 // define('KEEP_SESSION_ALLOWED_HOSTS', ['target1.com', 'target2.com:8080']); //默认同源；白名单域名仅允许默认端口，非默认端口需显式指定
 define('ADMIN_IP_CHECK_ENABLE', true);//是否启用管理员ip认证，启用后，当xss平台发现ip变化，将会踢出管理员要求重新登录，如果发现经常异常退出控制面板，请关闭此项认证

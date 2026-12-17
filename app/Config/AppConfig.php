@@ -24,6 +24,9 @@ class AppConfig
     /** 加密方法 */
     public static function encryptType(): string { return ENCRYPT_TYPE; }
 
+    /** 是否使用认证加密 v2 写入新数据 */
+    public static function encryptV2Enable(): bool { return defined('ENCRYPT_V2_ENABLE') && ENCRYPT_V2_ENABLE; }
+
     /** 是否启用KeepSession */
     public static function keepSession(): bool { return defined('KEEP_SESSION') && KEEP_SESSION; }
 

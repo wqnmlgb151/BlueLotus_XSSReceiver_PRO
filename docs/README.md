@@ -10,6 +10,7 @@
 | [依赖清单与升级评估](dependencies.md) | 前端库/PHPMailer 的本地版本、许可证与升级注意事项 |
 | [Payload 模板版本管理设计](payload-template-versioning.md) | Payload 模板版本管理草案（尚未实现） |
 | [性能原始数据](performance-baseline.json) | 本地合成数据单次测量，不是生产性能承诺 |
+| [v4.4.0 发布说明](releases/v4.4.0.md) | 认证加密 v2、迁移工具与兼容性说明 |
 | [v4.3.0 发布说明](releases/v4.3.0.md) | 版本控制、发布校验与 CI 变化 |
 | [v4.2.0 发布说明](releases/v4.2.0.md) | 功能变化、升级要求与验证范围 |
 

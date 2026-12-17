@@ -71,8 +71,12 @@ function save_js_desc( $path, $desc, $filename ) {
     if( preg_match( FILE_REGEX, $filename ) ) {
         $file = dirname(__FILE__) . '/' . $path . '/' . $filename . '.desc';
         
-        $desc = \App\Helper\Crypto::encrypt( $desc );
-        
+        $desc = \App\Helper\Crypto::encryptChecked( $desc );
+        if ( $desc === null ) {
+            error_log('XSSReceiver: js description encryption failed');
+            return false;
+        }
+
         if ( file_put_contents($file, $desc) === false )
             return false;
         else
@@ -103,9 +107,10 @@ function list_js_name_and_desc( $path ) {
         $result = $result ? $result : "";
         
         
-        $result = \App\Helper\Crypto::decrypt( $result );
-        
-        if ( json_encode( $result ) === false )
+        $decoded = \App\Helper\Crypto::decryptChecked( $result );
+        $result = $decoded === null ? "解密失败，无法获得描述" : $decoded;
+
+        if ( $decoded !== null && json_encode( $result ) === false )
             $result = "加密密码不符，无法获得描述";
         
         $item['js_description']      = $result;
@@ -126,8 +131,12 @@ function loadForbiddenIPList() {
     if ( $str === false )
         return array();
     
-    $str = \App\Helper\Crypto::decrypt($str);
-    
+    $str = \App\Helper\Crypto::decryptChecked($str);
+    if ( $str === null ) {
+        error_log('XSSReceiver: forbidden IP list decryption failed');
+        return array();
+    }
+
     if ( $str != '' ) {
         $result = json_decode( $str, true );
         if ( $result != null )
@@ -143,6 +152,10 @@ function loadForbiddenIPList() {
 function saveForbiddenIPList( $forbiddenIPList ) {
     $forbidden_IP_list_file = DATA_PATH . '/forbiddenIPList.dat';
     $str = json_encode( $forbiddenIPList );
-    $str = \App\Helper\Crypto::encrypt( $str );
-    @file_put_contents( $forbidden_IP_list_file, $str );
+    $str = \App\Helper\Crypto::encryptChecked( $str );
+    if ( $str === null ) {
+        error_log('XSSReceiver: forbidden IP list encryption failed');
+        return false;
+    }
+    return @file_put_contents( $forbidden_IP_list_file, $str ) !== false;
 }

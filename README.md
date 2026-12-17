@@ -1,4 +1,4 @@
-# BlueLotus XSSReceiver Pro v4.3.0
+# BlueLotus XSSReceiver Pro v4.4.0
 
 > 本项目基于原 [BlueLotus_XSSReceiver](https://github.com/firesunCN/BlueLotus_XSSReceiver) (作者: firesun / 蓝莲花战队) 进行二次开发升级。
 > 原项目是一个优秀的CTF比赛练手项目，设计理念出色，时至今日仍能正常使用。
@@ -230,23 +230,20 @@ PHP 测试只在新建的系统临时目录写入合成数据，不读取真实�
 
 ## 修改数据加密密码，加密方式
 
-* 本平台对xss记录、ip封禁列表、js的说明（仅说明）加密，用户可设置是否加密，密码以及加密方式（AES、RC4）
-* 3.0版本起配置里的默认加密方式改为RC4（为了效率）
-* 如果需要改密码，改加密方式，需要对xss记录、ip封禁列表、js的说明进行重加密才能正常访问这些数据
-* 故根目录下提供了change_encrypt_pass.php用于重新加密xss记录,js的描述,ip封禁列表
-* 请在修改加密方式或者加密密码后执行此文件（如果选择不加密,加密密码可写任意值）
-* **使用前，请将change_encrypt_pass.php开始的exit()注释掉，并且在使用前务必做好数据备份以防不测**
-* 用法：在shell下执行
-`php change_encrypt_pass.php (以前是否加密true/false) (旧加密密码) (旧加密方法AES/RC4) (现在是否加密) (新加密密码) (新加密方法)`
+* 本平台对xss记录、ip封禁列表、js的说明（仅说明）加密，用户可设置是否加密、密码以及旧格式加密方式（AES/RC4）。
+* 3.0 版本起旧格式默认加密方式为 RC4；v4.4.0 新增认证加密格式 `BLS2:`（AES-256-GCM），读取时自动识别新旧格式。
+* `ENCRYPT_V2_ENABLE` 默认 `false`，新写入保持旧格式；设为 `true`（需 `ENCRYPT_ENABLE=true`）后新写入使用 v2。旧记录无需修改即可读取。
+* 迁移/更换加密密码仍需重新加密记录、封禁 IP 列表、JS 描述。`change_encrypt_pass.php` 已改为 CLI-only 工具，不再支持旧版位置参数写法：
 
-* 例:
+```text
+php change_encrypt_pass.php --dry-run [--new-pass=新密码]
+php change_encrypt_pass.php --apply --backup-dir=备份目录 [--new-pass=新密码]
+php change_encrypt_pass.php --restore --backup-dir=备份目录
+```
 
-	* `php change_encrypt_pass.php true bluelotus AES true bluelotus RC4`
-	* `php change_encrypt_pass.php true bluelotus AES false xxxx(任意值) AES`
- 
-* 也可执行
-	* `php change_encrypt_pass.php update (以前是否加密true/false) (旧加密密码)`
-	* 此命令可将所有“xss记录”转化为加密开启，密码bluelotus，加密方法RC4
+* `--dry-run` 只扫描并报告数量/无效项，不写文件；`--apply` 先备份并生成 SHA-256 清单，再逐文件同目录原子替换；`--restore` 校验备份哈希后恢复。
+* **执行 `--apply` 前必须停止所有写入（维护窗口），并确认备份目录不在 Web 可访问位置。** 迁移不会自动修改 `config.php`；如使用 `--new-pass`，完成后需手动更新 `ENCRYPT_PASS`。
+* 旧数据使用 RC4/AES-CTR（无完整性认证），迁移到 v2 后才具备篡改检测。详细备份与回滚步骤见 [备份、回滚与恢复](docs/recovery-runbook.md)。
 
 
 ## 旧版本升级
@@ -265,8 +262,7 @@ PHP 测试只在新建的系统临时目录写入合成数据，不读取真实�
 
 1. 备份数据
 2. 删除原平台，重新安装xss平台，修改config.php配置，是否加密，加密密码与加密方式需要与以前一样（早期版本，加密方式写AES）
-3. 执行change_encrypt_pass.php完成重加密的过程
-`php change_encrypt_pass.php true bluelotus RC4 (配置文件中是否加密) (配置文件中加密密码) (配置文件中加密方法)`
+3. 如加密设置不同，先停止写入并备份，再用 `change_encrypt_pass.php --apply --backup-dir=...` 迁移，或手动将旧数据的加密设置对齐到 `config.php`
 4. 修改config.php，修改是否加密，新密码，加密方式
 5. 复制原平台`DATA_PATH`，`MY_JS_PATH`，`JS_TEMPLATE_PATH`对应的目录，覆盖新平台的相应目录
 6. 升级完成
@@ -275,6 +271,7 @@ PHP 测试只在新建的系统临时目录写入合成数据，不读取真实�
 
 版本号规则: `x.y.z` — x 重大架构变更 / y 功能新增 / z Bug修复。当前版本号以根目录 [VERSION](VERSION) 为准，完整变更记录见 [CHANGELOG.md](CHANGELOG.md)，发布与标签规范见 [发布流程](docs/release-process.md)。
 
+- **v4.4.0 (2026-12-17)**：BLS2 认证加密（AES-256-GCM）双格式读取、`ENCRYPT_V2_ENABLE` 开关与 CLI 迁移/恢复工具，详见 [v4.4.0 发布说明](docs/releases/v4.4.0.md)。
 - **v4.3.0 (2026-12-17)**：发布前校验脚本、GitHub Actions CI、依赖清单与 Payload 模板版本管理设计草案，详见 [v4.3.0 发布说明](docs/releases/v4.3.0.md)。
 - **v4.2.0 (2026-10-30)**：记录完整性与兼容性修复（唯一记录 ID、嵌套参数、中文搜索、CSRF Token、保活逐跳校验等），详见 [v4.2.0 发布说明](docs/releases/v4.2.0.md)。
 - **v4.1.0 (2026-08-04)**：架构接线、SSRF 防护、密码校验与导出安全加固。

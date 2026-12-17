@@ -160,3 +160,27 @@ CSRF 收紧依赖 api.php、admin.php、三个 src/js/load*.js 和对应 static/
 保活现在按协议/主机/端口校验；非默认端口白名单需用 host:port。上线前保存原名单并核对实际目标端口，不使用开放通配符替代配置。cURL 扩展未启用时返回 503；本轮只在测试进程参数启用扩展，没有更改系统配置。
 
 本地 HTTP/浏览器/合成回环跳转验证均完成，相关脚本和复现步骤见 maintenance-boundaries.md。浏览器与两个 PHP 测试进程已关闭。没有执行真实站点停机、配置替换、重加密或生产恢复；真实环境验收仍执行第 3 至第 9 节。
+
+## 13. v4.4.0 认证加密 v2 迁移与恢复（2026-12-17）
+
+本版本新增 `BLS2:` 认证加密与 CLI 迁移工具；默认 `ENCRYPT_V2_ENABLE=false`，不启用时写入仍为旧格式，读取自动兼容 v2。
+
+迁移前：
+
+1. 按第 3 节完成真实 `config.php`、`DATA_PATH`、`MY_JS_PATH`、`JS_TEMPLATE_PATH` 的完整备份与隔离恢复演练；备份目录不得位于 Web 可访问目录。
+2. 停止接收、后台写操作与保活任务，确认无在途请求。
+3. 在隔离副本运行 `php change_encrypt_pass.php --dry-run`，确认 `invalid=0` 且数量符合预期。
+
+执行迁移：
+
+1. 使用 `php change_encrypt_pass.php --apply --backup-dir=<独立备份目录>`；工具会再次备份待迁移文件、写入 `manifest.json`（含每个文件 SHA-256），再逐文件原子替换。
+2. 如使用 `--new-pass`，迁移完成后立即手动更新 `config.php` 的 `ENCRYPT_PASS`；确认所有文件可读后再考虑设置 `ENCRYPT_V2_ENABLE=true` 让新写入也使用 v2。
+3. 出现失败时命令返回非零并列出失败项；已迁移文件仍可被双格式读取。排除问题后可重新执行 `--apply`（幂等跳过已完成文件；同一备份目录可继续使用既有清单）。
+
+回滚：
+
+1. 停止写入并保留当前配置与备份目录原样。
+2. 执行 `php change_encrypt_pass.php --restore --backup-dir=<上述备份目录>`，工具先校验全部备份文件哈希再逐个原子恢复，结束后核对恢复哈希与数量。
+3. 将 `config.php` 的 `ENCRYPT_PASS`、`ENCRYPT_V2_ENABLE` 恢复为迁移前设置；恢复失败时按第 3—6 节使用完整备份人工恢复，不得用备份覆盖当前未确认的数据。
+
+限制：旧格式 RC4/AES-CTR/无加密没有完整性认证；仅 v2 文件可检测篡改。工具不自动改写 `config.php`；启用 v2 写入需要 PHP OpenSSL 支持 AES-256-GCM，否则写入明确失败并记录日志。

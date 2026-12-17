@@ -53,7 +53,11 @@ class FileStorage implements StorageInterface
             error_log('XSSReceiver: record encoding failed');
             return false;
         }
-        $encrypted = Crypto::encrypt($json);
+        $encrypted = Crypto::encryptChecked($json);
+        if ($encrypted === null) {
+            error_log('XSSReceiver: record encryption failed');
+            return false;
+        }
         $content = '<?php exit();?>' . $encrypted;
         // Same directory: atomic publication must not cross filesystems.
         $temporary = $this->dataPath . '/.record-' . bin2hex(random_bytes(16)) . '.php';
@@ -98,7 +102,11 @@ class FileStorage implements StorageInterface
         }
 
         $info = substr($info, 15);
-        $info = Crypto::decrypt($info);
+        $info = Crypto::decryptChecked($info);
+        if ($info === null) {
+            error_log('XSSReceiver: record decryption failed');
+            return null;
+        }
 
         if (!preg_match('/^[A-Za-z0-9\x00-\x80~!@#$%&_+-=:";\'<>,\/"\[\]\\\^\.\|\?\*\+\(\)\{\}\s]+$/', $info)) {
             error_log('XSSReceiver: record plaintext validation failed');

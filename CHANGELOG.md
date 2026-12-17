@@ -6,6 +6,23 @@
 
 暂无。
 
+## [4.4.0] - 2026-12-17
+
+发布说明：[docs/releases/v4.4.0.md](docs/releases/v4.4.0.md)
+
+### Added
+
+- 新增 `BLS2:` 认证加密格式（AES-256-GCM，HKDF 派生密钥，随机 salt/nonce），读取自动兼容无加密、RC4、AES-CTR 旧格式。
+- 新增可选配置 `ENCRYPT_V2_ENABLE`（默认 `false`）控制新写入是否使用 v2；`install.php` 生成的配置同步包含该项。
+- 新增 `app/Service/EncryptionMigrationService.php`，提供扫描、dry-run、备份清单、原子迁移、断点续跑与恢复能力。
+- 新增测试 `tests/crypto-v2.php`、`tests/encryption-migration.php`，覆盖篡改检测、混合格式迁移、密码轮换、失败处理与恢复哈希校验。
+
+### Changed
+
+- `change_encrypt_pass.php` 重写为仅命令行工具：`--dry-run` / `--apply --backup-dir=...` / `--restore --backup-dir=...`；移除非命令行访问与旧版位置参数写法，不再静默覆盖。
+- `Crypto` 区分“解密失败”和“空明文”，`FileStorage` 与 `dio.php` 在加解密失败时返回失败并记录固定日志，不写入损坏或空密文。
+- `install.php` 的旧格式重加密辅助函数统一调用 `Crypto` 实现，避免重复算法逻辑。
+
 ## [4.3.0] - 2026-12-17
 
 发布说明：[docs/releases/v4.3.0.md](docs/releases/v4.3.0.md)

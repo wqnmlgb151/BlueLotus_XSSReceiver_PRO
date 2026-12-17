@@ -153,6 +153,7 @@ CONFIG;
             $config_str .= 'define("ENCRYPT_ENABLE", '.($encrypt_enable?"true":"false").');//是否加密“xss记录，封禁ip列表，js描述”' . PHP_EOL;
             $config_str .= 'define("ENCRYPT_PASS", '.json_encode( $encrypt_pass).');//加密密码' . PHP_EOL;
             $config_str .= 'define("ENCRYPT_TYPE", '.json_encode( $encrypt_type).');//加密方法（AES或RC4）' . PHP_EOL;
+            $config_str .= 'define("ENCRYPT_V2_ENABLE", false);//新写入使用认证加密 v2（BLS2:AES-256-GCM）' . PHP_EOL;
             $config_str .= 'define("KEEP_SESSION", '.($keep_session_enable?"true":"false").');//是否启用KEEP_SESSION功能，需要外部定时访问keepsession.php' . PHP_EOL;    
             $config_str .= 'define("ADMIN_IP_CHECK_ENABLE", '.($admin_ip_check_enable?"true":"false").');//是否启用管理员ip认证，启用后，当xss平台发现ip变化，将会踢出管理员要求重新登录，如果发现经常异常退出控制面板，请关闭此项认证' . PHP_EOL;
             $config_str .= 'define("XFF_ENABLE", '.($xff_enable?"true":"false").');//是否使用HTTP_X_FORWARDED_FOR的地址来代替REMOTE_ADDR，当且仅当存在反代的情况下才须开启，开启须谨慎！' . PHP_EOL;
@@ -441,40 +442,14 @@ function modifyJsDesc($path,$old_encrypt_enable,$old_encrypt_pass,$old_encrypt_t
     }        
 }
 
-//加密
+//加密（旧格式，供安装时迁移已有数据）
 function encrypt($info,$encrypt_enable,$encrypt_pass,$encrypt_type) {
-    if($encrypt_enable) {
-        if($encrypt_type==='AES') {
-            require_once('aes.php');
-            $info=AESEncryptCtr($info,$encrypt_pass);
-        }
-        else {
-            require_once('rc4.php');
-            $info=base64_encode( rc4($info,$encrypt_pass) );
-        }    
-    }
-    else
-        $info=base64_encode($info);
-    
-    return $info;
+    return \App\Helper\Crypto::encryptLegacy($info, (bool) $encrypt_enable, (string) $encrypt_pass, (string) $encrypt_type);
 }
 
-//解密
+//解密（旧格式，供安装时迁移已有数据）
 function decrypt($info,$encrypt_enable,$encrypt_pass,$encrypt_type) {
-    if($encrypt_enable) {
-        if($encrypt_type==='AES') {
-            require_once('aes.php');
-            $info=AESDecryptCtr($info,$encrypt_pass);
-            
-        }
-        else {
-            require_once('rc4.php');
-            $info=rc4(base64_decode($info),$encrypt_pass);
-        }
-    }
-    else
-        $info=base64_decode($info);
-    return $info;
+    return \App\Helper\Crypto::decryptLegacy($info, (bool) $encrypt_enable, (string) $encrypt_pass, (string) $encrypt_type);
 }
 
 //删除目录及目录下所有文件
