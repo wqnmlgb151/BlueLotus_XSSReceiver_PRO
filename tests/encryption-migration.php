@@ -155,6 +155,28 @@ try {
     } finally {
         rrmdir($root);
     }
+
+    // Template version snapshot descriptions live under data/template-versions and must migrate too.
+    [$root, $data, $myjs, $template] = makeSandbox('tplversion');
+    try {
+        $source = ['enable' => true, 'pass' => 'old-pass-version', 'type' => 'RC4'];
+        $versionDir = $data . '/template-versions/template/' . hash('sha256', "template\0alpha");
+        mkdir($versionDir, 0777, true);
+        $snapshot = $versionDir . '/v-20260101-120000-abcdef12.desc';
+        file_put_contents($snapshot, Crypto::encryptLegacy('版本描述', true, $source['pass'], $source['type']));
+        $service = new Migration($data, $myjs, $template, $source, $source['pass']);
+        $summary = Migration::summarize($service->scan());
+        verify($summary['total'] === 1 && $summary['pending'] === 1, 'version snapshot description scanned');
+        $backup = $root . '/_backup';
+        $service->backup($service->scan(), $backup);
+        $result = $service->migrate($service->scan());
+        verify($result['migrated'] === 1 && $result['skipped'] === 0 && count($result['failed']) === 0, 'version snapshot description migrated');
+        verify(Crypto::decryptV2(file_get_contents($snapshot), $source['pass']) === '版本描述', 'version snapshot description decrypts after migration');
+        $restored = $service->restore($backup);
+        verify($restored['restored'] === 1 && Crypto::decryptLegacy(file_get_contents($snapshot), true, $source['pass'], $source['type']) === '版本描述', 'version snapshot description restored');
+    } finally {
+        rrmdir($root);
+    }
 } catch (Throwable $e) {
     verify(false, get_class($e) . ': ' . $e->getMessage() . ' at ' . basename($e->getFile()) . ':' . $e->getLine());
 }

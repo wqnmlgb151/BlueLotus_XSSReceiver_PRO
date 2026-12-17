@@ -6,6 +6,23 @@
 
 暂无。
 
+## [4.6.0] - 2026-12-17
+
+发布说明：[docs/releases/v4.6.0.md](docs/releases/v4.6.0.md)
+
+### Added
+
+- 新增 `TemplateVersionService`：为公共模板与我的 JS 保存可追溯版本（`legacy`/`create`/`modify`/`rename`/`restore`），支持查看、非破坏性恢复、上限淘汰、删除/清空清理、`flock` 写锁与原子写入。
+- 新增配置 `TEMPLATE_VERSION_ENABLE`（默认 `false`）与 `TEMPLATE_VERSION_LIMIT`（默认 `20`）；`install.php` 生成配置同步包含。
+- 模板/我的 JS API 新增 `history`、`get_version`、`restore` 命令；`api.php` 新增 `version` 参数类型校验，数组返回 400。
+- 管理页新增历史版本下拉与「查看」「恢复」控件；`loadjstemplate.js`、`loadmyjs.js` 及运行产物同步更新。
+- 新增 `tests/template-versions.php`；扩展 `tests/encryption-migration.php`、`tests/panel.js`、`tests/web.mjs` 覆盖版本描述加密迁移、前端接线与 HTTP 接口。
+- 新增 `docs/payload-template-versioning.md` 实现文档与 `docs/releases/v4.6.0.md`。
+
+### Fixed
+
+- `dio.php` 的 JS 目录解析兼容绝对路径配置（`JS_TEMPLATE_PATH` / `MY_JS_PATH`），并保持相对配置的原 `js_uri` 行为。
+
 ## [4.5.0] - 2026-12-17
 
 发布说明：[docs/releases/v4.5.0.md](docs/releases/v4.5.0.md)

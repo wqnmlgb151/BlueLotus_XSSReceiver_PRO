@@ -7,4 +7,9 @@ final class MyJsController extends JsFileController
     {
         return MY_JS_PATH;
     }
+
+    protected static function scope(): string
+    {
+        return 'myjs';
+    }
 }

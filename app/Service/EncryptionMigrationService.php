@@ -72,6 +72,18 @@ class EncryptionMigrationService
                 }
             }
         }
+        // JS 模板版本快照中的描述同样使用 Crypto 加密，需一并纳入迁移。
+        $versionDescs = glob($this->dataPath . '/template-versions/*/*/v-*.desc');
+        if (is_array($versionDescs)) {
+            sort($versionDescs, SORT_STRING);
+            foreach ($versionDescs as $desc) {
+                if (!preg_match('/\Av-[0-9]{8}-[0-9]{6}-[0-9a-f]{8}\.desc\z/', basename($desc))) {
+                    continue;
+                }
+                $relative = substr(str_replace('\\', '/', $desc), strlen(str_replace('\\', '/', $this->dataPath)) + 1);
+                $items[] = $this->inspect('desc', $desc, $relative);
+            }
+        }
         return $items;
     }
 

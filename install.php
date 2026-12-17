@@ -150,6 +150,8 @@ CONFIG;
             $config_str .= 'define("DATA_PATH", "'.$data_path.'");//xss记录、封禁ip列表存放目录' . PHP_EOL;
             $config_str .= 'define("JS_TEMPLATE_PATH", "'.$js_template_path.'");//js模板存放目录' . PHP_EOL;
             $config_str .= 'define("MY_JS_PATH", "'.$my_js_path.'");//我的js存放目录' . PHP_EOL;
+            $config_str .= 'define("TEMPLATE_VERSION_ENABLE", false);//是否启用JS模板/我的JS版本管理' . PHP_EOL;
+            $config_str .= 'define("TEMPLATE_VERSION_LIMIT", 20);//单条目最多保留的历史版本数' . PHP_EOL;
             $config_str .= 'define("ENCRYPT_ENABLE", '.($encrypt_enable?"true":"false").');//是否加密“xss记录，封禁ip列表，js描述”' . PHP_EOL;
             $config_str .= 'define("ENCRYPT_PASS", '.json_encode( $encrypt_pass).');//加密密码' . PHP_EOL;
             $config_str .= 'define("ENCRYPT_TYPE", '.json_encode( $encrypt_type).');//加密方法（AES或RC4）' . PHP_EOL;

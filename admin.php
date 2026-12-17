@@ -128,6 +128,12 @@ require_once('auth.php');
                                             <button id="myJS_ok" type="button">新增</button>
                                             <button id="myJS_cancel" type="button">重置</button>
                                         </div>
+                                        <div class="js_version_div" style="margin-top:8px;">
+                                            <span>历史版本:</span>
+                                            <select id="myJS_versionSelect" style="max-width:240px;"><option value="">无历史版本</option></select>
+                                            <button id="myJS_versionView" type="button">查看</button>
+                                            <button id="myJS_versionRestore" type="button">恢复</button>
+                                        </div>
                                     </form>
                                 </div>
                             </div>
@@ -173,6 +179,12 @@ require_once('auth.php');
                                         <div class="js_content_button_div">
                                             <button id="jsTemplate_ok" type="button">新增</button>
                                             <button id="jsTemplate_cancel" type="button">重置</button>
+                                        </div>
+                                        <div class="js_version_div" style="margin-top:8px;">
+                                            <span>历史版本:</span>
+                                            <select id="jsTemplate_versionSelect" style="max-width:240px;"><option value="">无历史版本</option></select>
+                                            <button id="jsTemplate_versionView" type="button">查看</button>
+                                            <button id="jsTemplate_versionRestore" type="button">恢复</button>
                                         </div>
                                     </form>
                                 </div>

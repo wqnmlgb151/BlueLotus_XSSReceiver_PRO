@@ -7,4 +7,9 @@ final class JsTemplateController extends JsFileController
     {
         return JS_TEMPLATE_PATH;
     }
+
+    protected static function scope(): string
+    {
+        return 'template';
+    }
 }

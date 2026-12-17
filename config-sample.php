@@ -15,6 +15,9 @@ define('DATA_PATH', 'data'); //xss记录、封禁ip列表存放目录
 define('UNIQUE_RECORD_ID_ENABLE', false);
 define('JS_TEMPLATE_PATH', 'template'); //js模板存放目录
 define('MY_JS_PATH', 'myjs'); //我的js存放目录
+// JS 模板/我的 JS 版本管理：默认关闭；开启后在 DATA_PATH/template-versions 保存历史快照。
+define('TEMPLATE_VERSION_ENABLE', false);
+define('TEMPLATE_VERSION_LIMIT', 20); //单条目最多保留的历史版本数
 define('ENCRYPT_ENABLE', true); //是否加密“xss记录，封禁ip列表，js描述”
 define('ENCRYPT_PASS', 'bluelotus'); //加密密码
 define('ENCRYPT_TYPE', 'RC4'); //旧数据加密方法（AES或RC4），同时用于读取未迁移的旧格式

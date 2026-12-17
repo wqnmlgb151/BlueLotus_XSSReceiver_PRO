@@ -27,6 +27,21 @@ class AppConfig
     /** 是否使用认证加密 v2 写入新数据 */
     public static function encryptV2Enable(): bool { return defined('ENCRYPT_V2_ENABLE') && ENCRYPT_V2_ENABLE; }
 
+    /** 是否启用 JS 模板/我的 JS 版本管理 */
+    public static function templateVersionEnable(): bool { return defined('TEMPLATE_VERSION_ENABLE') && TEMPLATE_VERSION_ENABLE; }
+
+    /** 单个条目保留的历史版本数量上限 */
+    public static function templateVersionLimit(): int
+    {
+        if (defined('TEMPLATE_VERSION_LIMIT')) {
+            $limit = (int) TEMPLATE_VERSION_LIMIT;
+            if ($limit > 0) {
+                return $limit;
+            }
+        }
+        return 20;
+    }
+
     /** 是否启用KeepSession */
     public static function keepSession(): bool { return defined('KEEP_SESSION') && KEEP_SESSION; }
 

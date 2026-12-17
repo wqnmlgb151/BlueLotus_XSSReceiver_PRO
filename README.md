@@ -1,4 +1,4 @@
-# BlueLotus XSSReceiver Pro v4.5.0
+# BlueLotus XSSReceiver Pro v4.6.0
 
 > 本项目基于原 [BlueLotus_XSSReceiver](https://github.com/firesunCN/BlueLotus_XSSReceiver) (作者: firesun / 蓝莲花战队) 进行二次开发升级。
 > 原项目是一个优秀的CTF比赛练手项目，设计理念出色，时至今日仍能正常使用。
@@ -139,6 +139,14 @@ define('ENCRYPT_TYPE', 'RC4');
 
 ![](./guide/xssor.png)
 
+## JS模板版本管理 (Pro新增，默认关闭)
+
+* `config.php` 设置 `define('TEMPLATE_VERSION_ENABLE', true);` 启用（`TEMPLATE_VERSION_LIMIT` 默认 20）。
+* 公共模板与我的 JS 的新增、修改、改名、恢复自动保留历史快照；管理页编辑面板提供「历史版本」下拉与「查看」「恢复」按钮。
+* 历史数据保存在 `DATA_PATH/template-versions/`，描述快照继续经 `Crypto` 加密；版本目录随 `DATA_PATH` 一起备份。
+* 关闭开关时行为与旧版一致，不创建版本目录；旧条目在首次写入时自动生成 `legacy` 基础版本。
+* 删除条目/清空会同时清理对应历史；详细设计、API 与迁移工具衔接见 [Payload 模板版本管理](docs/payload-template-versioning.md)。
+
 ## keepsession功能
 * 需要在config.php开启
 * 如果请求的get或post或cookie中带有keepsession=1，则这条记录会被keepsession
@@ -274,6 +282,7 @@ php change_encrypt_pass.php --restore --backup-dir=备份目录
 
 版本号规则: `x.y.z` — x 重大架构变更 / y 功能新增 / z Bug修复。当前版本号以根目录 [VERSION](VERSION) 为准，完整变更记录见 [CHANGELOG.md](CHANGELOG.md)，发布与标签规范见 [发布流程](docs/release-process.md)。
 
+- **v4.6.0 (2026-12-17)**：JS 模板/我的 JS 版本管理（默认关闭）、历史查看与恢复、版本描述加密迁移衔接，详见 [v4.6.0 发布说明](docs/releases/v4.6.0.md)。
 - **v4.5.0 (2026-12-17)**：现代密码散列（Argon2id/bcrypt）+ HTTPS 登录 v2，兼容旧版 32 位挑战应答；Cookie 安全属性增强，详见 [v4.5.0 发布说明](docs/releases/v4.5.0.md)。
 - **v4.4.0 (2026-12-17)**：BLS2 认证加密（AES-256-GCM）双格式读取、`ENCRYPT_V2_ENABLE` 开关与 CLI 迁移/恢复工具，详见 [v4.4.0 发布说明](docs/releases/v4.4.0.md)。
 - **v4.3.0 (2026-12-17)**：发布前校验脚本、GitHub Actions CI、依赖清单与 Payload 模板版本管理设计草案，详见 [v4.3.0 发布说明](docs/releases/v4.3.0.md)。

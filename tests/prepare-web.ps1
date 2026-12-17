@@ -20,6 +20,8 @@ define('ENCRYPT_ENABLE', true);
 define('ENCRYPT_TYPE', 'AES');
 define('ENCRYPT_PASS', 'synthetic-test-key');
 define('UNIQUE_RECORD_ID_ENABLE', true);
+define('TEMPLATE_VERSION_ENABLE', true);
+define('TEMPLATE_VERSION_LIMIT', 20);
 define('ADMIN_IP_CHECK_ENABLE', true);
 define('XFF_ENABLE', false);
 define('AUTH_TRUST_X_FORWARDED_PROTO', true);

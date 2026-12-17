@@ -74,3 +74,23 @@ for (const file of ['src/js/notification.js', 'static/js/notification.min.js']) 
     assert.equal(new URL(requested, 'http://localhost').searchParams.get('id'), id);
 }
 console.log('PASS notification lookup preserves full record ID (source and runtime)');
+
+const adminHtml = fs.readFileSync(path.join(root, 'admin.php'), 'utf8');
+for (const id of ['myJS_versionSelect', 'myJS_versionView', 'myJS_versionRestore', 'jsTemplate_versionSelect', 'jsTemplate_versionView', 'jsTemplate_versionRestore']) {
+    assert(adminHtml.includes('id="' + id + '"'), 'admin markup contains ' + id);
+}
+for (const [file, cmd] of [
+    ['src/js/loadjstemplate.js', 'js_template_cmd'],
+    ['static/js/loadjstemplate.min.js', 'js_template_cmd'],
+    ['src/js/loadmyjs.js', 'my_js_cmd'],
+    ['static/js/loadmyjs.min.js', 'my_js_cmd'],
+]) {
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const action of ['history', 'get_version', 'restore']) {
+        assert(source.includes(cmd + '=' + action), file + ' wires ' + action);
+    }
+    assert(source.includes('encodeURIComponent'), file + ' encodes names/version ids');
+    assert(source.includes("$('<option>')") && source.includes('.text('), file + ' builds version options safely with text()');
+    assert(!source.includes('version.html('), file + ' never injects version labels as HTML');
+}
+console.log('PASS template/myjs version history wiring (source and runtime)');

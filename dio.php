@@ -7,12 +7,20 @@ require_once('load.php');
 //合法文件名的正则表达式
 define('FILE_REGEX', '/(?!((^(con)$)|^(con)\..*|(^(prn)$)|^(prn)\..*|(^(aux)$)|^(aux)\..*|(^(nul)$)|^(nul)\..*|(^(com)[1-9]$)|^(com)[1-9]\..*|(^(lpt)[1-9]$)|^(lpt)[1-9]\..*)|^\s+|.*\s$)(^[^\/\\\:\*\?\"\<\>\|]{1,255}$)/');
 
+// 解析 JS 目录：支持相对项目根目录或绝对路径配置
+function resolve_js_base( $path ) {
+    if ( strpos($path, '/') === 0 || preg_match('/^[A-Za-z]:[\\\\\/]/', $path) ) {
+        return rtrim($path, '/\\');
+    }
+    return rtrim(dirname(__FILE__) . '/' . $path, '/\\');
+}
+
 // --- XSS记录读写已迁移至 app/Storage/FileStorage.php，此处仅保留 JS 文件操作和 IP 封禁列表 ---
 
 //读取名为$filename的js文件内容
 function load_js_content( $path, $filename ) {
     if ( preg_match( FILE_REGEX, $filename ) ) {
-        $file = dirname(__FILE__) . '/' . $path . '/' . $filename . '.js';
+        $file = resolve_js_base($path) . '/' . $filename . '.js';
         if ( !file_exists( $file ) )
             return false;
         
@@ -28,9 +36,9 @@ function load_js_content( $path, $filename ) {
 //删除名为$filename的js
 function delete_js( $path, $filename ) {
     if ( preg_match( FILE_REGEX, $filename ) ) {
-        $file = dirname(__FILE__) . '/' . $path . '/' . $filename . '.desc';
+        $file = resolve_js_base($path) . '/' . $filename . '.desc';
         unlink( $file );
-        $file = dirname(__FILE__) . '/' . $path . '/' . $filename . '.js';
+        $file = resolve_js_base($path) . '/' . $filename . '.js';
         return unlink( $file );
     }
     else
@@ -40,12 +48,12 @@ function delete_js( $path, $filename ) {
 
 //清空js
 function clear_js( $path ) {
-    $files = glob( $path . '/*.desc' );
+    $files = glob( resolve_js_base($path) . '/*.desc' );
     foreach ( $files as $file ) {
         unlink( $file );
     }
     
-    $files = glob( $path . '/*.js' );
+    $files = glob( resolve_js_base($path) . '/*.js' );
     foreach ( $files as $file ) {
         unlink( $file );
     }
@@ -55,7 +63,7 @@ function clear_js( $path ) {
 //保存名为$filename的js文件内容
 function save_js_content( $path, $content, $filename ) {
     if( preg_match( FILE_REGEX, $filename ) ) {
-        $file = dirname(__FILE__) . '/' . $path . '/' . $filename . '.js';
+        $file = resolve_js_base($path) . '/' . $filename . '.js';
         
         if ( file_put_contents( $file, $content ) === false )
             return false;
@@ -69,7 +77,7 @@ function save_js_content( $path, $content, $filename ) {
 //保存名为$filename的js文件描述
 function save_js_desc( $path, $desc, $filename ) {
     if( preg_match( FILE_REGEX, $filename ) ) {
-        $file = dirname(__FILE__) . '/' . $path . '/' . $filename . '.desc';
+        $file = resolve_js_base($path) . '/' . $filename . '.desc';
         
         $desc = \App\Helper\Crypto::encryptChecked( $desc );
         if ( $desc === null ) {
@@ -90,20 +98,20 @@ function save_js_desc( $path, $desc, $filename ) {
 //获取js的名字与描述列表
 function list_js_name_and_desc( $path ) {
     $list  = array();
-    $files = glob( $path . '/*.js' );
+    $files = glob( resolve_js_base($path) . '/*.js' );
     arsort( $files );
     
     foreach ( $files as $file ) {
         //由于可能有中文名，故使用正则来提取文件名
         $item           = array();
-        $item['js_uri'] = $file;
+        $item['js_uri'] = rtrim($path, '/\\') . '/' . basename($file);
         
         $filename             = preg_replace( '/^.+[\\\\\\/]/', '', $file );
         $filename             = substr( $filename, 0, strlen( $filename ) - 3 );
         $item['js_name']      = $filename;
         $item['js_name_abbr'] = htmlspecialchars($filename, ENT_QUOTES, 'UTF-8');
         
-        $result = @file_get_contents( dirname(__FILE__) . '/' . $path . '/' . $filename . '.desc' );
+        $result = @file_get_contents( resolve_js_base($path) . '/' . $filename . '.desc' );
         $result = $result ? $result : "";
         
         

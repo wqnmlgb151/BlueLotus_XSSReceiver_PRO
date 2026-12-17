@@ -24,7 +24,7 @@ const session = login.headers.getSetCookie()[0].split(';')[0];
 const admin = await fetch(base + '/admin.php', {headers:{Cookie:session}});
 const token = (await admin.text()).match(/var CSRF_TOKEN = "([a-f0-9]+)"/)[1];
 const headers = {Cookie:session, 'X-CSRF-Token':token};
-for (const query of ['cmd[]=list','cmd=get&id[]=bad','cmd=search&keyword[]=bad']) {
+for (const query of ['cmd[]=list','cmd=get&id[]=bad','cmd=search&keyword[]=bad','js_template_cmd=get_version&name=ok&version[]=bad']) {
     assert.equal((await fetch(base+'/api.php?'+query,{headers})).status,400);
 }
 const unauth = await fetch(base + '/api.php?cmd=list', {redirect:'manual'});
@@ -50,6 +50,29 @@ assert.equal(keepRun.status,200); assert(!/Fatal error|Warning/.test(await keepR
 const remove = records.find(r=>r.project==='other').id;
 assert.equal(await api('cmd=del&id='+remove),true);
 assert.equal(await api('cmd=get&id='+remove),false);
+// Template version management API (enabled in prepared fixture): add -> modify -> get_version -> restore -> del.
+const postApi = async (cmd, data, expectStatus = 200) => {
+    const r = await fetch(base + '/api.php?' + cmd, {method:'POST', headers:{...headers, 'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(data)});
+    assert.equal(r.status, expectStatus);
+    return r.json();
+};
+assert.equal(await postApi('js_template_cmd=add', {name:'webtpl', desc:'desc1', content:'alert(1)'}), true);
+let tplHistory = await api('js_template_cmd=history&name=webtpl');
+assert.equal(tplHistory.length, 1);
+assert.equal(tplHistory[0].operation, 'create');
+const firstVersion = tplHistory[0].id;
+assert.equal(await postApi('js_template_cmd=modify', {old_name:'webtpl', name:'webtpl', desc:'desc2', content:'alert(2)'}), true);
+tplHistory = await api('js_template_cmd=history&name=webtpl');
+assert.equal(tplHistory.length, 2);
+const oldVersion = await api('js_template_cmd=get_version&name=webtpl&version='+firstVersion);
+assert.equal(oldVersion.content, 'alert(1)');
+assert.equal(oldVersion.description, 'desc1');
+assert.equal(await postApi('js_template_cmd=restore', {name:'webtpl', version:firstVersion}), true);
+assert.equal(await api('js_template_cmd=get&name=webtpl'), 'alert(1)');
+tplHistory = await api('js_template_cmd=history&name=webtpl');
+assert.equal(tplHistory.length, 3);
+assert.equal(tplHistory[0].operation, 'restore');
+assert.equal(await api('js_template_cmd=del&name=webtpl'), true);
 if (process.argv[3]) {
     const events = readFileSync(process.argv[3], 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line));
     assert(events.length >= 2 && events.length % 2 === 0);

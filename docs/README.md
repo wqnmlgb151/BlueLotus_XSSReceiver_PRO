@@ -8,8 +8,9 @@
 | [备份、回滚与恢复](recovery-runbook.md) | 部署前备份和新旧 ID、AES、CSRF 配套回退 |
 | [维护边界与依赖](maintenance-boundaries.md) | 组件版本、容量限制和隔离 Web 验证复现 |
 | [依赖清单与升级评估](dependencies.md) | 前端库/PHPMailer 的本地版本、许可证与升级注意事项 |
-| [Payload 模板版本管理设计](payload-template-versioning.md) | Payload 模板版本管理草案（尚未实现） |
+| [Payload 模板版本管理](payload-template-versioning.md) | JS 模板/我的 JS 版本管理实现说明（默认关闭） |
 | [性能原始数据](performance-baseline.json) | 本地合成数据单次测量，不是生产性能承诺 |
+| [v4.6.0 发布说明](releases/v4.6.0.md) | JS 模板版本管理、历史恢复与描述迁移衔接 |
 | [v4.5.0 发布说明](releases/v4.5.0.md) | 现代密码散列、登录 v2 与 HTTPS 要求 |
 | [v4.4.0 发布说明](releases/v4.4.0.md) | 认证加密 v2、迁移工具与兼容性说明 |
 | [v4.3.0 发布说明](releases/v4.3.0.md) | 版本控制、发布校验与 CI 变化 |

@@ -4,7 +4,7 @@ Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
     & $Php -r 'exit(PHP_VERSION_ID >= 80000 ? 0 : 1);'
     if ($LASTEXITCODE -ne 0) { throw 'PHP 8.x is required; pass -Php with its executable path' }
-    foreach ($test in @('regression','receiver','crypto','crypto-v2','password','urls','concurrent-records','encryption-migration')) {
+    foreach ($test in @('regression','receiver','crypto','crypto-v2','password','urls','concurrent-records','encryption-migration','template-versions')) {
         & $Php ('tests/' + $test + '.php')
         if ($LASTEXITCODE -ne 0) { throw ($test + ' failed') }
     }

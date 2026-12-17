@@ -17,13 +17,13 @@ if (!$csrf_valid) {
 }
 
 // PHP accepts array query parameters; these API fields are strings by contract.
-foreach (['cmd', 'js_template_cmd', 'my_js_cmd', 'project_cmd', 'project', 'keyword', 'id', 'name'] as $field) {
+foreach (['cmd', 'js_template_cmd', 'my_js_cmd', 'project_cmd', 'project', 'keyword', 'id', 'name', 'version'] as $field) {
     if (isset($_GET[$field]) && !is_string($_GET[$field])) {
         http_response_code(400);
         exit(json_encode(['error' => 'Invalid parameter type']));
     }
 }
-foreach (['name', 'old_name', 'desc', 'content'] as $field) {
+foreach (['name', 'old_name', 'desc', 'content', 'version'] as $field) {
     if (isset($_POST[$field]) && !is_string($_POST[$field])) {
         http_response_code(400);
         exit(json_encode(['error' => 'Invalid parameter type']));

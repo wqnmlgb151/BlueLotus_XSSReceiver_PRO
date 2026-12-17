@@ -1,107 +1,88 @@
-# Payload 模板版本管理设计（草案）
+# Payload 模板版本管理
 
 日期：2026-12-17
-状态：设计草案，**尚未实现**。
-相关文档：[路线图](roadmap.md)、[备份、回滚与恢复](recovery-runbook.md)
+状态：**已实现（v4.6.0），默认关闭**
+相关文档：[路线图](roadmap.md)、[备份、回滚与恢复](recovery-runbook.md)、[v4.6.0 发布说明](releases/v4.6.0.md)
 
-## 1. 现状
+## 1. 功能范围
 
-- 公共模板存放在 `JS_TEMPLATE_PATH`（默认 `template/`），我的 JS 存放在 `MY_JS_PATH`（默认 `myjs/`）。
-- 每个条目由 `{name}.js`（明文 JS）与 `{name}.desc`（经 `Crypto::encrypt` 加密的描述）组成；目录 `.htaccess` 仅允许访问 `.js` 文件。
-- 读写函数集中在 `dio.php`：`load_js_content`、`save_js_content`、`save_js_desc`、`delete_js`、`list_js_name_and_desc`、`clear_js`。当前保存是直接 `file_put_contents` 覆盖，没有版本历史、没有原子写入、没有回滚。
-- 入口：`api.php` → `App\Controller\JsFileController`（`JsTemplateController` / `MyJsController`）→ `dio.php`；前端为 `src/js/loadjstemplate.js`、`src/js/loadmyjs.js` 及其 `static/js/*.min.js` 运行产物。
-- 改名通过 `modify` 时先删除旧文件再按新名保存，没有保留旧版本；清除操作删除目录内全部 `.js` 与 `.desc`。
+- 覆盖「公共模板（`JS_TEMPLATE_PATH`）」与「我的 JS（`MY_JS_PATH`）」。
+- 启用后，新增、修改、改名、恢复均保存可追溯版本（JS 内容 + 描述），管理页可查看历史版本内容并恢复。
+- 仍使用现有 `{name}.js` / `{name}.desc` 布局与文件存储；不引入数据库、框架或队列。
+- 开关 `TEMPLATE_VERSION_ENABLE` 默认 `false`；关闭时完全沿用原有逻辑，不创建版本目录。
+- 旧条目不做批量迁移；启用后首次写入/恢复时自动捕获当前内容为 `legacy` 基础版本。
 
-## 2. 目标与非目标
+## 2. 配置
 
-**目标**
+```php
+define('TEMPLATE_VERSION_ENABLE', false); // 是否启用版本管理；默认关闭
+define('TEMPLATE_VERSION_LIMIT', 20);     // 单条目最多保留的历史版本数（正整数，默认 20）
+```
 
-- 每次修改、改名、恢复保留可追溯版本；管理员可查看历史、读取历史内容并恢复。
-- 完全兼容现有 `{name}.js` / `{name}.desc` 文件布局；不一次性改写历史文件。
-- 继续使用文件存储，不引入数据库、框架或队列；沿用现有登录会话与 `X-CSRF-Token` 校验。
-- 写入失败不破坏当前可用版本；恢复操作非破坏性，可再次回退。
-
-**非目标**
-
-- 不做多人协作/权限分级、在线 diff 合并、自动部署或跨主机同步。
-- 不改变模板/我的 JS 的访问 URL 语义（仍通过 `template/{name}.js` 等直接访问当前版本）。
-- 不在本阶段改造加密算法或描述文件格式。
+- 配置由 `install.php` 生成新配置时写入默认值；已有部署可手动在 `config.php` 添加。
+- 历史数量超过上限时自动淘汰最旧版本及其快照文件。
 
 ## 3. 存储设计
 
-### 3.1 位置
-
-版本数据放在 `DATA_PATH` 下的独立目录（默认 `data/template-versions/`），保持 `template/` 与 `myjs/` 目录只暴露 `.js`，版本快照不通过静态路径访问：
+版本数据位于 `DATA_PATH/template-versions/`（受 `data/.htaccess` 的 `deny from all` 保护，不通过静态 URL 访问）：
 
 ```text
-data/template-versions/
+DATA_PATH/template-versions/
+  .lock                           # 写操作互斥锁（flock）
   template|myjs/
-    {name_hash}/
+    {sha256(scope . "\0" . name)}/
       meta.json
-      v-{version_id}.js
-      v-{version_id}.desc
+      v-{version_id}.js           # 明文 JS 快照
+      v-{version_id}.desc         # 经 Crypto 加密的描述快照
 ```
 
-- `{name_hash}`：对条目名做稳定哈希（如 `sha256(scope . "\0" . name)`），避免中文/特殊字符与路径穿越；`meta.json` 内保存原始 `name` 供管理端显示。
-- `{version_id}`：严格格式 `YYYYMMDD-HHMMSS-{8位十六进制}`，仅允许 `[0-9a-f-]`，用于文件名与 API 参数。
-- `meta.json`：JSON 元数据，记录 `scope`、`name`、`current_version`、`versions` 数组（版本 ID、创建时间、描述哈希/长度、操作类型 `create|modify|rename|restore|delete`、可选备注）。描述正文沿用 `{version_id}.desc` 加密存储，不把明文描述写入元数据。
+- `{version_id}`：`YYYYMMDD-HHMMSS-{8位十六进制}`，严格匹配 `\A[0-9]{8}-[0-9]{6}-[0-9a-f]{8}\z`。
+- 条目名不直接拼接进版本目录路径；目录名由 scope + 名称哈希得到，`meta.json` 保存原始 `name`。
+- `meta.json` 记录 `schema`、`scope`、`name`、`current_version` 与 `versions`（按时间倒序；含 `id`、`created_at`、`operation`、`js_bytes`、`desc_bytes`，改名为目标版本附加 `renamed_from`）。
+- 操作类型：`legacy`（旧条目基线快照）、`create`、`modify`、`rename`、`restore`。
+- `.desc` 快照始终通过 `Crypto` 加密（兼容 RC4/AES-CTR 旧格式与 `BLS2:` v2）；`EncryptionMigrationService` 会扫描 `template-versions/*/*/v-*.desc`，迁移、备份与恢复时一并处理。
+- 写操作持有 `DATA_PATH/template-versions/.lock` 排他锁；快照、当前文件与元数据均通过同目录临时文件 + 原子替换写入（Windows 下重命名的短暂冲突会重试）。
+- 写入失败时清理新快照并尽量恢复原当前文件，不更新 `meta.json`；元数据损坏时拒绝覆盖当前文件，读取返回空历史/空版本而不崩溃。
 
-### 3.2 写入与原子性
+## 4. 行为语义
 
-- 新版本写入：先写同目录临时文件并校验长度/关闭结果，再原子重命名；失败时清理临时文件并记录固定日志，不更新 `meta.json` 的 `current_version`。
-- 当前版本落盘沿用现有 `dio.php` 行为（本阶段可先保持直接写入；若引入原子替换，需同步 `load_js_content` 与测试，不隐藏失败）。
-- 版本元数据更新同样使用临时文件 + 原子替换；并发修改以 `meta.json` 中的 `current_version` 做乐观检查，冲突返回失败而非静默覆盖。
-- 每个条目的历史数量上限建议配置 `TEMPLATE_VERSION_LIMIT`（默认例如 20）；超出时淘汰最旧版本并记录日志。保留策略需在实现前确认。
+| 操作 | 行为 |
+|---|---|
+| 新增（`add`） | 新条目记录 `create`；若同名已存在则保留旧内容为历史版本并记录 `modify` |
+| 修改（`modify` 同名） | 覆盖前先保存当前为新版本不丢失；追加 `modify` 版本 |
+| 改名（`modify` 改名） | 目标名保存内容并记录 `rename`（含 `renamed_from`）；旧名当前文件与旧名历史目录按原删除语义清理 |
+| 恢复（`restore`） | 将指定历史版本的 JS/描述写回当前文件，并追加一个新的 `restore` 版本（非破坏性，可再次恢复回去） |
+| 删除（`del`） | 删除当前 `.js` / `.desc` 并同步清理该条目历史目录 |
+| 清空（`clear`） | 清空当前 scope 的 `.js` / `.desc` 并清理该 scope 的版本目录；不影响另一 scope |
+| 查看（`get_version`） | 返回指定版本的 JS 内容、描述明文、创建时间与操作类型；非法版本 ID/名称返回 `false` |
 
-### 3.3 与现有文件的兼容
+- 非法名称（含路径分隔符、`..`、非法字符、Windows 保留名等）与非法版本 ID 均被拒绝。
+- 版本删除/清空不保留回收站；如需恢复已删除条目，依赖部署方备份。
 
-- 读取当前内容仍以 `{name}.js` 为准；版本快照仅作为历史记录。
-- 历史无版本的条目：首次修改/改名时，在覆盖前把原内容与描述保存为 `v-…` 基础版本，再写入新版本；读取接口对无 `meta.json` 的条目仍可用现有逻辑工作。
-- 删除条目：默认保留历史版本并记录 `delete` 事件还是立即清理需确认（建议先保留，提供显式清理命令；`clear` 沿用现有“清空全部”语义并同步清理版本目录）。
-- 功能开关建议 `TEMPLATE_VERSION_ENABLE`（默认 `false`，与 `UNIQUE_RECORD_ID_ENABLE` 的分阶段启用方式一致）；关闭时行为与当前版本完全一致，已有版本目录不被读取或修改。
+## 5. API 与前端
 
-## 4. API 设计（草案）
+沿用 `api.php?js_template_cmd=...` / `api.php?my_js_cmd=...`，所有请求继续要求登录会话与 `X-CSRF-Token`：
 
-沿用 `api.php?js_template_cmd=...` 与 `api.php?my_js_cmd=...`，新增只读/恢复命令，全部要求登录会话与 `X-CSRF-Token`：
-
-| 命令 | 方法/参数 | 行为 |
+| 命令 | 参数 | 说明 |
 |---|---|---|
-| `history` | GET/POST `name` | 返回该条目版本列表（版本 ID、时间、操作类型、大小），不返回完整内容 |
-| `get_version` | GET/POST `name`、`version` | 返回指定版本的 JS 内容与描述；`version` 必须匹配严格 ID 格式 |
-| `restore` | POST `name`、`version` | 将指定版本内容写回当前条目，并生成一个新的 `restore` 版本记录（非破坏性） |
-| 现有命令 | 不变 | `list/add/modify/get/del/clear` 保持兼容；启用开关后在写操作时记录版本 |
+| `history` | `name` | 返回版本列表（无历史/开关关闭返回 `[]`） |
+| `get_version` | `name`、`version` | 返回 `{id, content, description, created_at, operation, is_current}`；非法返回 `false` |
+| `restore` | POST `name`、`version` | 将历史版本恢复为当前内容，返回 bool |
+| 现有命令 | 不变 | 开关启用时 `add/modify/del/clear` 自动记录/清理版本；`list/get` 保持原响应 |
 
-- 名称校验沿用 `FILE_REGEX`；版本 ID 单独用 `^[0-9]{8}-[0-9]{6}-[0-9a-f]{8}$` 校验，非法值返回空/false，不泄露路径。
-- 控制器新增参数类型校验（数组值返回 400 或拒绝），与 `api.php` 现有字段校验保持一致。
-- 写命令继续使用 POST；`restore` 与 `modify` 一样需要 CSRF Token。
-- 回包字段继续使用 `htmlspecialchars` 生成展示用 `*_abbr` 字段，不把未转义内容直接拼进页面。
+- `api.php` 的 GET/POST 参数类型校验新增 `version`，数组值返回 HTTP 400。
+- 前端：`admin.php` 在两个编辑面板增加历史版本下拉框与「查看」「恢复」按钮；`src/js/loadjstemplate.js`、`src/js/loadmyjs.js` 使用 `.text()` 安全填充版本选项并复用全局 `$.ajaxSetup` 的 CSRF 头；修改后已用 `node scripts/build-panel.js` 重建 `static/js/loadjstemplate.min.js`、`static/js/loadmyjs.min.js`。
+- `dio.php` 的 JS 路径解析统一兼容相对项目根与绝对路径配置（修复绝对 `JS_TEMPLATE_PATH`/`MY_JS_PATH` 时读写失败的问题）。
 
-## 5. 前端设计（草案）
+## 6. 测试
 
-- 公共模板 / 我的 JS 页在现有编辑器旁增加“历史版本”下拉与“查看/恢复”按钮；复用现有 jQWidgets/jQuery 交互。
-- 恢复前显示确认提示；恢复成功后刷新列表、编辑器和描述。
-- 撤销/回退：由于恢复会生成新版本，再次恢复旧版本即可回退，不需要单独的撤销接口。
-- 修改 `src/js/loadjstemplate.js`、`src/js/loadmyjs.js` 后必须运行 `node scripts/build-panel.js` 更新 `static/js/*.min.js`，并补充 `tests/panel.js` 覆盖新增接线。
+- `tests/template-versions.php`：覆盖新增/修改/改名/恢复/删除/清空、版本数上限淘汰、旧条目 `legacy` 快照、描述加密、非法名称与版本 ID、元数据损坏、缺失目录失败、控制器接线与 scope 隔离。
+- `tests/encryption-migration.php`：覆盖版本目录 `.desc` 快照的扫描、迁移与恢复。
+- `tests/panel.js`：覆盖源文件与运行产物中的历史 API 接线、`text()` 安全填充及管理页控件。
+- `tests/web.mjs`：隔离 HTTP 夹具覆盖 `history` / `get_version` / `restore` 的 CSRF、会话与数组参数 400。
 
-## 6. 安全与兼容边界
+## 7. 备份与回滚
 
-- 版本目录位于 `DATA_PATH`，依赖 `data/.htaccess` 的 `deny from all`；仍需确保版本文件不被直接 URL 访问。
-- 版本元数据与描述继续受加密配置影响；密钥错误时历史描述无法解密的行为与现有描述一致。
-- 不改变现有 API 的权限边界：仍为单管理员后台；项目 Token 不作为模板权限。
-- 恢复/修改/删除均为破坏性写操作：沿用 CSRF + 登录会话校验；写入失败返回明确失败，不吞掉错误。
-- 备份要求：引入版本目录后，`docs/recovery-runbook.md` 的备份清单需补充 `DATA_PATH` 下的版本目录；回滚到旧版本代码前需确认旧代码忽略该目录（仅新增目录，不应影响旧代码读取）。
-
-## 7. 实施前需确认的问题
-
-1. 是否启用功能开关，默认 `false` 还是直接启用？
-2. 单条目历史版本数量上限与淘汰策略（按数量还是按时间）？
-3. 删除条目时是否保留历史版本？`clear` 是否同时清空历史？
-4. 是否需要版本备注/操作者字段（当前为单管理员，可只记时间与操作类型）。
-5. 是否需要在线 diff 展示（本草案未包含）。
-
-## 8. 测试计划（实现阶段）
-
-- CLI 测试：`FileStorage` 风格的单测覆盖版本创建、修改、改名、恢复、删除/清空、上限淘汰、非法名称与版本 ID、元数据损坏、写入失败不覆盖当前版本。
-- 兼容测试：未启用开关时现有 `JsFileController` 行为与产物不变；启用后旧条目首次修改生成基础版本。
-- 回归：`tests/run.ps1`、`node tests/panel.js`、隔离 HTTP 夹具中的 CSRF 与登录会话验证。
-- 浏览器/隔离环境验证按 `docs/maintenance-boundaries.md` 的流程补充页面操作验证。
+- 版本目录位于 `DATA_PATH` 下，随现有整套备份一并保留；恢复时与 `DATA_PATH` 一起恢复。
+- 回退到 v4.5.0 或更早版本时，版本目录会被旧代码忽略，不影响当前 `.js` / `.desc`；可保留或手动移除。
+- 关闭 `TEMPLATE_VERSION_ENABLE` 即可停止记录新历史；已有历史文件保留但不再更新。

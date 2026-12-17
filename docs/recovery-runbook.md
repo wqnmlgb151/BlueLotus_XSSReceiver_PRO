@@ -191,3 +191,10 @@ CSRF 收紧依赖 api.php、admin.php、三个 src/js/load*.js 和对应 static/
 - 现代哈希登录要求 HTTPS（或显式开启 `AUTH_TRUST_X_FORWARDED_PROTO` 的可信 TLS 代理）；若 TLS 配置异常，可暂时恢复备份中的旧版 32 位 `PASS` 继续使用挑战应答登录，但旧哈希可离线爆破，仅作短期恢复手段。
 - 回退时不需要改动业务数据或加密配置；恢复旧 `PASS` 后确认 `login.php`、`auth.php`、`app/Helper/PasswordHasher.php`、`app/Helper/Request.php` 与 `config.php` 配套。
 - 如未开启 HTTPS，请保持 `AUTH_TRUST_X_FORWARDED_PROTO=false`，避免伪造代理头绕过明文登录限制。
+
+## 15. v4.6.0 模板版本目录备份与回退（2026-12-17）
+
+- `TEMPLATE_VERSION_ENABLE=true` 时，历史快照与元数据保存在 `DATA_PATH/template-versions/`，属于 `DATA_PATH` 的组成部分；执行第 3 节整套备份与恢复时一并覆盖，不要只备份 `*.js` / `*.desc`。
+- 回退到 v4.5.0 或更早版本时，旧代码会忽略该目录，不影响当前模板文件；可保留以便再次升级，也可确认无需历史后手动移除。
+- 关闭 `TEMPLATE_VERSION_ENABLE` 仅停止记录/读取历史，不会删除已有版本目录；`del` / `clear` 开启时会同步清理对应历史，此操作不保留回收站，误删依赖备份恢复。
+- 版本快照的描述使用 `Crypto` 加密；如执行加密格式迁移，`change_encrypt_pass.php` 会扫描 `template-versions/*/*/v-*.desc`，随业务描述一起迁移与恢复。

@@ -85,8 +85,52 @@ $(document).ready(function() {
         $('#jsTemplate_description').val("");
 
         jsTemplate_editor.setValue("", -1);
+        jsTemplate_editor.setReadOnly(false);
         $('#jsTemplate_form').data('changed', false);
+        var versionSelect = $('#jsTemplate_versionSelect');
+        if (versionSelect.length) {
+            versionSelect.empty().append($('<option>').val('').text('无历史版本'));
+        }
 
+    }
+
+    //加载当前条目的历史版本列表
+    function jsTemplate_load_history(filename) {
+        var versionSelect = $('#jsTemplate_versionSelect');
+        if (!versionSelect.length) {
+            return;
+        }
+        versionSelect.empty().append($('<option>').val('').text('无历史版本'));
+        if (!filename) {
+            return;
+        }
+        $.ajax({
+            url: urlbase + "?js_template_cmd=history&name=" + encodeURIComponent(filename),
+            dataType: "json",
+            timeout: interval,
+            success: function(data) {
+                if (!Array.isArray(data)) {
+                    return;
+                }
+                versionSelect.empty();
+                if (data.length === 0) {
+                    versionSelect.append($('<option>').val('').text('无历史版本'));
+                    return;
+                }
+                data.forEach(function(version) {
+                    if (!version || typeof version.id !== 'string') {
+                        return;
+                    }
+                    var label = (version.created_at || '') + ' [' + (version.operation || '') + ']' + (version.is_current ? ' (当前)' : '');
+                    versionSelect.append($('<option>').val(version.id).text(label));
+                });
+            },
+            complete: function(XMLHttpRequest, status) {
+                if (status == "parsererror") {
+                    window.location.href = "login.php";
+                }
+            }
+        });
     }
 
     //根据列表选中的index，加载编辑表单
@@ -124,6 +168,7 @@ $(document).ready(function() {
             $('#jsTemplate_description').val(datarecord.js_description);
 
             jsTemplate_update_content(datarecord.js_name);
+            jsTemplate_load_history(datarecord.js_name);
         }
     }
 
@@ -439,6 +484,75 @@ $(document).ready(function() {
 
         jsTemplate_update_form(index);
 
+    });
+
+    $("#jsTemplate_versionView").click(function(event) {
+        var version = $('#jsTemplate_versionSelect').val();
+        var name = $('#jsTemplate_name').val();
+        if (!version || !name) {
+            return;
+        }
+        $.ajax({
+            url: urlbase + "?js_template_cmd=get_version&name=" + encodeURIComponent(name) + "&version=" + encodeURIComponent(version),
+            dataType: "json",
+            timeout: interval,
+            success: function(data) {
+                if (!data || typeof data !== 'object') {
+                    return;
+                }
+                $('#jsTemplate_form').data('changed', false);
+                $('#jsTemplate_description').val(data.description || '');
+                jsTemplate_editor.setValue(data.content || '', -1);
+                jsTemplate_editor.setReadOnly(true);
+                $('#jsTemplate_form').data('changed', false);
+                alert("正在查看历史版本 " + (data.created_at || '') + " [" + (data.operation || '') + "]。如需恢复，请点击“恢复”。");
+            },
+            complete: function(XMLHttpRequest, status) {
+                if (status == "timeout") {
+                    alert("载入超时！");
+                } else if (status == "parsererror") {
+                    window.location.href = "login.php";
+                }
+            }
+        });
+    });
+
+    $("#jsTemplate_versionRestore").click(function(event) {
+        var version = $('#jsTemplate_versionSelect').val();
+        var name = $('#jsTemplate_name').val();
+        if (!version || !name) {
+            return;
+        }
+        if (!confirm("确认将该历史版本恢复为当前内容吗？当前内容会保留为一个新版本。")) {
+            return;
+        }
+        $.ajax({
+            type: 'POST',
+            data: {'name': name, 'version': version},
+            url: urlbase + "?js_template_cmd=restore",
+            dataType: "json",
+            timeout: interval,
+            success: function(result) {
+                if (result) {
+                    jsTemplate_last_select_name = name;
+                    jsTemplate_editor.setReadOnly(false);
+                    jsTemplate_update_content(name);
+                    jsTemplate_load_history(name);
+                    reload_jsTemplate_listbox();
+                } else {
+                    $('#failedWindow').jqxWindow('open');
+                    $("#failedWindow").addClass('animated');
+                }
+            },
+            complete: function(XMLHttpRequest, status) {
+                if (status == "timeout") {
+                    $('#failedWindow').jqxWindow('open');
+                    $("#failedWindow").addClass('animated');
+                } else if (status == "parsererror") {
+                    window.location.href = "login.php";
+                }
+            }
+        });
     });
 
     //////////////
